@@ -1,0 +1,16 @@
+{
+  "name": "@2702rebels/typescript-config",
+  "description": "Shared monorepo Typescript configurations",
+  "version": "1.0.0",
+  "license": "MIT",
+  "scripts": {
+    "clean": "rimraf .turbo && rimraf node_modules",
+    "format": "prettier --write ."
+  },
+  "files": [
+    "base.json",
+    "library.json",
+    "react-library.json",
+    "vite.json"
+  ]
+}

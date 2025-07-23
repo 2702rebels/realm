@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "display": "Vite Application",
+  "extends": "./base.json",
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "esnext",
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "jsx": "react-jsx",
+    "sourceMap": true,
+    "resolveJsonModule": true,
+    // emit
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    // rules
+    "noUnusedLocals": false,
+    "noImplicitReturns": false,
+    "noFallthroughCasesInSwitch": true,
+    // required by Vite
+    "isolatedModules": true,
+    "useDefineForClassFields": true,
+    "noEmit": true
+  }
+}

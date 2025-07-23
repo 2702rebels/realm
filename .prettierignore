@@ -1,0 +1,12 @@
+# package manager files
+pnpm-lock.yaml
+yarn.lock
+pnpm-lock.json
+
+# dependencies
+node_modules
+
+# Tauri build
+**/src-tauri/target/**
+
+**/dist/**

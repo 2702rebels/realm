@@ -1,0 +1,8 @@
+@source "../../../packages/shared-ui/src/";
+
+@import "@2702rebels/shared-ui/styles/global";
+
+@theme {
+  --font-sans: "Figtree Variable", "ui-sans-serif";
+  --font-mono: "Kode Mono Variable", ui-monospace;
+}

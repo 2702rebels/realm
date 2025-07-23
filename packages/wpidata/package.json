@@ -1,0 +1,29 @@
+{
+  "name": "@2702rebels/wpidata",
+  "description": "Parsers and tools to simplify consumption of FRC WPILIB data sources - NetworkTables, WPILOG.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "files": [
+    "src/**/*.ts",
+    "tsconfig.json"
+  ],
+  "scripts": {
+    "clean": "rimraf .turbo && rimraf node_modules && rimraf dist",
+    "lint": "eslint --ext .ts src",
+    "lint:fix": "eslint --fix --ext .ts src",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "@msgpack/msgpack": "3.1.2",
+    "protobufjs": "7.5.3"
+  },
+  "devDependencies": {
+    "@2702rebels/eslint-config": "workspace:*",
+    "@2702rebels/typescript-config": "workspace:*",
+    "vitest": "3.2.4"
+  }
+}

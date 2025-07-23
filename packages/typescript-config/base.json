@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "display": "Default",
+  "compilerOptions": {
+    // https://www.totaltypescript.com/tsconfig-cheat-sheet
+    // module
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    // strictness
+    "strict": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noImplicitReturns": false,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    // output formatting
+    "preserveWatchOutput": true,
+    // emit
+    "declaration": true,
+    "declarationMap": true,
+    "composite": true,
+    "inlineSources": false
+  },
+  "exclude": ["node_modules"]
+}

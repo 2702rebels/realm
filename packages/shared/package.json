@@ -1,0 +1,28 @@
+{
+  "name": "@2702rebels/shared",
+  "description": "Shared components",
+  "version": "1.0.0",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "files": [
+    "src/**/*",
+    "tsconfig.json"
+  ],
+  "scripts": {
+    "clean": "rimraf .turbo && rimraf node_modules && rimraf dist",
+    "lint": "eslint --ext .ts src",
+    "lint:fix": "eslint --fix --ext .ts,.tsx src",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "@2702rebels/logger": "workspace:*"
+  },
+  "devDependencies": {
+    "@2702rebels/eslint-config": "workspace:*",
+    "@2702rebels/typescript-config": "workspace:*",
+    "vitest": "3.2.4"
+  }
+}

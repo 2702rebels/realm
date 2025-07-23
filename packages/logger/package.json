@@ -1,0 +1,24 @@
+{
+  "name": "@2702rebels/logger",
+  "description": "Trivial abstract logging framework",
+  "version": "1.0.0",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src/**/*.ts",
+    "tsconfig.json"
+  ],
+  "scripts": {
+    "clean": "rimraf .turbo && rimraf node_modules && rimraf dist",
+    "lint": "eslint --ext .ts src",
+    "lint:fix": "eslint --fix --ext .ts src",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@2702rebels/eslint-config": "workspace:*",
+    "@2702rebels/typescript-config": "workspace:*"
+  }
+}

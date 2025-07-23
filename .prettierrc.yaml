@@ -1,0 +1,30 @@
+tabWidth: 2
+printWidth: 120
+singleQuote: false
+bracketSameLine: true
+semi: true
+trailingComma: es5
+arrowParens: always
+proseWrap: always
+singleAttributePerLine: true
+importOrderTypeScriptVersion: 5.2.2
+tailwindStylesheet: "./apps/reflect/src/global.css"
+tailwindFunctions:
+  - clsx
+  - cn
+  - cva
+importOrder:
+  - "<BUILT_IN_MODULES>"
+  - "<THIRD_PARTY_MODULES>"
+  - ""
+  - "^(@2702rebels)"
+  - ""
+  - "^[.]"
+  - ""
+  - "<TYPES>"
+  - "<TYPES>^(@2702rebels)"
+  - "<TYPES>^[.]"
+# [!] prettier-plugin-tailwindcss MUST be last plugin in the list
+plugins:
+  - "@ianvs/prettier-plugin-sort-imports"
+  - "prettier-plugin-tailwindcss"

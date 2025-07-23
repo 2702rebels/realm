@@ -1,0 +1,28 @@
+{
+  "name": "@2702rebels/ntcore",
+  "description": "Typescript implementation of NetworkTables protocol",
+  "version": "1.0.0",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src/**/*.ts",
+    "tsconfig.json"
+  ],
+  "scripts": {
+    "clean": "rimraf .turbo && rimraf node_modules && rimraf dist",
+    "lint": "eslint --ext .ts src",
+    "lint:fix": "eslint --fix --ext .ts,.tsx src",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "@2702rebels/logger": "workspace:*",
+    "@msgpack/msgpack": "3.1.2"
+  },
+  "devDependencies": {
+    "@2702rebels/eslint-config": "workspace:*",
+    "@2702rebels/typescript-config": "workspace:*"
+  }
+}
