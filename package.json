@@ -2,7 +2,7 @@
   "name": "@2702rebels/realm",
   "description": "Rebels FRC Team 2702 monorepo",
   "version": "1.0.0",
-  "license": "MIT",
+  "license": "BSD-3-Clause",
   "scripts": {
     "preinstall": "npx only-allow pnpm",
     "precommit": "turbo run format && turbo run build && turbo run test",

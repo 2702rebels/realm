@@ -2,7 +2,7 @@
   "name": "@2702rebels/shared",
   "description": "Shared components",
   "version": "1.0.0",
-  "license": "MIT",
+  "license": "BSD-3-Clause",
   "type": "module",
   "exports": {
     "./*": "./src/*.ts"

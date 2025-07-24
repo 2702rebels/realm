@@ -2,7 +2,7 @@
   "name": "@2702rebels/shared-ui",
   "description": "Shared UI components",
   "version": "1.0.0",
-  "license": "MIT",
+  "license": "BSD-3-Clause",
   "type": "module",
   "exports": {
     "./styles/global": "./src/global.css",

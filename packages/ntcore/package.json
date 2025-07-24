@@ -2,7 +2,7 @@
   "name": "@2702rebels/ntcore",
   "description": "Typescript implementation of NetworkTables protocol",
   "version": "1.0.0",
-  "license": "MIT",
+  "license": "BSD-3-Clause",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
