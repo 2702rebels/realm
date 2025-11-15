@@ -15,6 +15,14 @@
     "src/**/*",
     "tsconfig.json"
   ],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/2702rebels/realm.git",
+    "directory": "packages/shared-ui"
+  },
   "scripts": {
     "clean": "rimraf .turbo && rimraf node_modules && rimraf dist",
     "lint": "eslint --ext .ts,.tsx src",
