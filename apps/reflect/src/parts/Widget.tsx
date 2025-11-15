@@ -53,6 +53,8 @@ export const Widget = ({ widget, mode, ...props }: WidgetProps) => {
   const { descriptor, slot, lookback, props: widgetProps } = widget;
   const channel = useDataChannel(slot);
 
+  const [data, setData] = useState<TimestampedData>(noData);
+
   const update = useCallback(() => {
     if (channel?.records && channel.records.length > 0) {
       const records =
@@ -134,8 +136,6 @@ export const Widget = ({ widget, mode, ...props }: WidgetProps) => {
     [channel]
   );
 
-  const [data, setData] = useState<TimestampedData>(noData);
-
   const animationFps = useSettingsStore.use.animationFps();
   useAnimationLoop(update, animationFps);
 
@@ -143,8 +143,8 @@ export const Widget = ({ widget, mode, ...props }: WidgetProps) => {
   return (
     <div
       {...props}
-      className="border-muted-foreground/20 bg-muted relative flex h-full w-full flex-col overflow-hidden rounded-lg border">
-      {descriptor.spotlight !== false && <div className="bg-spotlight absolute inset-0" />}
+      className="relative flex h-full w-full flex-col overflow-hidden rounded-lg border border-muted-foreground/20 bg-muted">
+      {descriptor.spotlight !== false && <div className="absolute inset-0 bg-spotlight" />}
       {descriptor.component({ mode, slot, data: data.value, props: widgetProps, publish })}
       {!mode && !slot && slotBindingRequired && <WidgetNoSlotOverlay />}
     </div>

@@ -81,7 +81,12 @@ export type UnpackStructOptions = {
  * @param repository repository of available descriptors
  * @param options additional options
  */
-export function unpack(name: string, data: BufferSource, repository: StructRepository, options?: UnpackStructOptions) {
+export function unpack(
+  name: string,
+  data: DataView<ArrayBufferLike> | Uint8Array<ArrayBufferLike>,
+  repository: StructRepository,
+  options?: UnpackStructOptions
+) {
   const descriptor = repository.descriptors.get(name);
   if (descriptor == null) {
     throw error(`Failed to unpack struct data: missing '${name}' type definition`);
@@ -678,7 +683,11 @@ export class StructRepository {
    * @param data serialized binary data
    * @param options additional options
    */
-  public unpack(name: string, data: BufferSource, options?: UnpackStructOptions) {
+  public unpack(
+    name: string,
+    data: DataView<ArrayBufferLike> | Uint8Array<ArrayBufferLike>,
+    options?: UnpackStructOptions
+  ) {
     return unpack(name, data, this, options);
   }
 
@@ -704,7 +713,7 @@ export class StructRepository {
    * @param data struct schema in UTF-8 encoded binary representation
    * @returns parsed descriptor or `null` if the operation failed
    */
-  public add(name: string, data: BufferSource): StructDescriptor | null {
+  public add(name: string, data: DataView<ArrayBufferLike> | Uint8Array<ArrayBufferLike>): StructDescriptor | null {
     let decoded: string | undefined;
     try {
       decoded = utf8decoder.decode(data);

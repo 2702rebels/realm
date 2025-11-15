@@ -127,15 +127,9 @@ function scaleRect(rect: ClientRect, scale: number): ClientRect {
 }
 
 const restrictToViewport =
-  (
-    viewportNodeRef: React.RefObject<HTMLDivElement | null>,
-    grain: number,
-    scale: number,
-    vx: number,
-    vy: number
-  ): Modifier =>
+  (viewportNode: HTMLDivElement | null, grain: number, scale: number, vx: number, vy: number): Modifier =>
   ({ draggingNodeRect, transform, active }) => {
-    if (!draggingNodeRect || !viewportNodeRef.current) {
+    if (!draggingNodeRect || !viewportNode) {
       return transform;
     }
 
@@ -150,7 +144,7 @@ const restrictToViewport =
       return transform;
     }
 
-    const viewportNodeRect = viewportNodeRef.current.getBoundingClientRect();
+    const viewportNodeRect = viewportNode.getBoundingClientRect();
     const t = restrictToBoundingRect(
       transform,
       // rescale bbox to undo the "magic" scaling introduced in DraggableOverlayRealWidget,
@@ -320,7 +314,8 @@ export function useDashboardDnd(
 
   // modifiers
   const modifiers = useMemo(
-    () => [restrictToViewport(viewportRef, grain, scale, vx, vy)],
+    // eslint-disable-next-line react-hooks/refs
+    () => [restrictToViewport(viewportRef.current, grain, scale, vx, vy)],
     [grain, scale, vx, vy, viewportRef]
   );
 

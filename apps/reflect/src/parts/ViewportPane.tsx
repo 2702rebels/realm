@@ -190,7 +190,6 @@ export const ViewportPane = ({
         onPanZoomStart: nop,
         onPanZoom: (event, vp) => onViewportChange?.(vp),
         onPanZoomEnd: nop,
-        paneClickDistance: 0,
       });
     }
 
@@ -226,6 +225,8 @@ export const ViewportPane = ({
       lib: "__", // used by xyflow to find its DOM nodes via className, we don't need it
       noPanClassName: "nopan",
       noWheelClassName: "nowheel",
+      connectionInProgress: false,
+      paneClickDistance: 1,
       onPaneContextMenu,
       onTransformChange,
     });

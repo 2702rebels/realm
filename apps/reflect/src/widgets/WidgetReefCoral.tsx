@@ -80,7 +80,7 @@ const Component = ({ data, props, publish }: WidgetComponentProps<PropsType>) =>
   return (
     <div
       className={cn(
-        "flex h-full w-full select-none px-3 py-3",
+        "flex h-full w-full px-3 py-3 select-none",
         props.vertical ? "flex-col-reverse" : "flex-row gap-6"
       )}>
       <ReefLevel

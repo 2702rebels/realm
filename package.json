@@ -7,7 +7,7 @@
     "preinstall": "npx only-allow pnpm",
     "precommit": "turbo run format && turbo run build && turbo run test",
     "build": "turbo run lint build",
-    "lint": "turbo run lint",
+    "lint": "turbo run lint && pnpm tsc --noEmit -p ./apps/reflect/",
     "lint:fix": "turbo run lint:fix",
     "clean": "turbo run clean && pnpm exec rimraf node_modules .pnpm-store",
     "format": "turbo run format",
@@ -18,14 +18,14 @@
   },
   "devDependencies": {
     "@2702rebels/eslint-config": "workspace:*",
-    "@ianvs/prettier-plugin-sort-imports": "4.6.2",
-    "eslint": "9.34.0",
+    "@ianvs/prettier-plugin-sort-imports": "4.7.0",
+    "eslint": "9.39.1",
     "prettier": "3.6.2",
-    "prettier-plugin-tailwindcss": "0.6.14",
-    "rimraf": "6.0.1",
-    "turbo": "2.5.6",
-    "typescript": "5.9.2",
-    "vitest": "3.2.4"
+    "prettier-plugin-tailwindcss": "0.7.1",
+    "rimraf": "6.1.0",
+    "turbo": "2.6.1",
+    "typescript": "5.9.3",
+    "vitest": "4.0.9"
   },
   "engines": {
     "node": ">=21",

@@ -1,4 +1,3 @@
-/* eslint-disable import-x/default */
 import eslintPluginQuery from "@tanstack/eslint-plugin-query";
 import eslintPluginJsxA11y from "eslint-plugin-jsx-a11y";
 import eslintPluginReact from "eslint-plugin-react";
@@ -19,7 +18,7 @@ export default [
       "react/function-component-definition": [
         "error",
         {
-          namedComponents: "arrow-function",
+          namedComponents: ["arrow-function", "function-declaration"],
           unnamedComponents: "arrow-function",
         },
       ],
@@ -41,6 +40,6 @@ export default [
       "jsx-a11y/label-has-associated-control": "off",
     },
   },
-  eslintPluginReactHooks.configs["recommended-latest"],
+  eslintPluginReactHooks.configs.flat["recommended-latest"],
   ...eslintPluginQuery.configs["flat/recommended"],
 ];

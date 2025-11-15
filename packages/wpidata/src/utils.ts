@@ -1,7 +1,7 @@
 import type { DataChannelRecord, DataTypeImpl } from "./abstractions";
 
 /** Constructs the {@link DataView} from the buffer source. */
-export function toDataView(source: unknown): DataView {
+export function toDataView(source: unknown) {
   if (source instanceof DataView) {
     return source;
   }
@@ -18,7 +18,7 @@ export function toDataView(source: unknown): DataView {
 }
 
 /** Returns the specified buffer source as {@link Uint8Array} view. */
-export function toUint8Array(source: unknown): Uint8Array {
+export function toUint8Array(source: unknown) {
   if (source instanceof ArrayBuffer) {
     return new Uint8Array(source);
   }

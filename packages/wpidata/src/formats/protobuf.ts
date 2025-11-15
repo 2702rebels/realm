@@ -19,9 +19,13 @@ const error = (message: string) => {
  * @param data serialized binary data
  * @param repository repository of available descriptors
  */
-export function unpack(name: string, data: BufferSource, repository: ProtobufRepository): Record<string, unknown> {
+export function unpack(
+  name: string,
+  data: Uint8Array<ArrayBufferLike>,
+  repository: ProtobufRepository
+): Record<string, unknown> {
   const type = repository.root.lookupType(name); // throws on error
-  return type.decode(toUint8Array(data)) as unknown as Record<string, unknown>;
+  return type.decode(data) as unknown as Record<string, unknown>;
 }
 /**
  * Packs JSON object into serialized protobuf data.
@@ -63,7 +67,7 @@ export class ProtobufRepository {
    * @param name protobuf descriptor name
    * @param data serialized binary data
    */
-  public unpack(name: string, data: BufferSource) {
+  public unpack(name: string, data: Uint8Array<ArrayBufferLike>) {
     return unpack(name, data, this);
   }
 
@@ -82,8 +86,8 @@ export class ProtobufRepository {
    *
    * @param data descriptor binary data
    */
-  public add(data: BufferSource): void {
-    const fd = FileDescriptorProto.decode(toUint8Array(data)) as IFileDescriptorProto;
+  public add(data: Uint8Array<ArrayBufferLike>): void {
+    const fd = FileDescriptorProto.decode(data) as IFileDescriptorProto;
     if (fd.name == null) {
       throw error(`Failed to parse protobuf file descriptor: missing name`);
     }

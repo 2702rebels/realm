@@ -34,7 +34,7 @@ const Component = ({ data, publish }: WidgetComponentProps<PropsType>) => {
     : undefined;
 
   return (
-    <div className="flex h-full w-full select-none px-3 py-3">
+    <div className="flex h-full w-full px-3 py-3 select-none">
       <ReefAlgae
         className="h-full w-auto"
         radius={100}
@@ -70,9 +70,7 @@ export const WidgetReefAlgaeDescriptor: WidgetDescriptor<PropsType> = {
   component: (props) => <Component {...props} />,
   props: {
     schema: propsSchema,
-    defaultValue: {
-      wireframe: false,
-    },
+    defaultValue: {},
     editor: () => <Editor />,
   },
   spotlight: false,

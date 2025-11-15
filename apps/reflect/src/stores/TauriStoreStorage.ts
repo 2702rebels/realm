@@ -9,8 +9,8 @@ class TauriStorage<S> implements PersistStorage<S> {
 
   constructor(name: string) {
     this.store = load(name, {
-      // auto-save with debouncing of 5s
-      autoSave: 5000,
+      defaults: {},
+      autoSave: 5000, // auto-save with debouncing of 5s
     });
 
     this.persist = (_) => _.save();
