@@ -13,7 +13,7 @@ export const Separator = memo(
     <SeparatorPrimitive.Root
       decorative={decorative}
       orientation={orientation}
-      className={cn("bg-border flex-auto shrink-0", orientation === "horizontal" ? "h-[1px]" : "w-[1px]", className)}
+      className={cn("flex-auto shrink-0 bg-border", orientation === "horizontal" ? "h-px" : "w-px", className)}
       {...props}
     />
   )

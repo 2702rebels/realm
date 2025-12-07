@@ -69,7 +69,7 @@ const Component = ({ mode, slot, data, props, publish }: WidgetComponentProps<Pr
   );
 
   return (
-    <div className="flex h-full w-full select-none flex-col py-2">
+    <div className="flex h-full w-full flex-col py-2 select-none">
       <div className="mb-1 flex px-3">
         <TruncateText
           variant="head"

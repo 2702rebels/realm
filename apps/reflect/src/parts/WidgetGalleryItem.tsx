@@ -6,7 +6,7 @@ export type WidgetGalleryItemProps = { descriptor: WidgetDescriptor };
 
 export const WidgetGalleryItem = ({ descriptor }: WidgetGalleryItemProps) => {
   return (
-    <div className="border-muted-foreground/20 bg-muted flex flex-auto items-center gap-3 rounded-md border p-2">
+    <div className="flex flex-auto items-center gap-3 rounded-md border border-muted-foreground/20 bg-muted p-2">
       {descriptor.icon && (
         <Icon
           name={`i:${descriptor.icon}`}
@@ -15,8 +15,8 @@ export const WidgetGalleryItem = ({ descriptor }: WidgetGalleryItemProps) => {
         />
       )}
       <div className="flex flex-col gap-1">
-        <div className="select-none text-sm font-semibold">{descriptor.name}</div>
-        <div className="text-muted-foreground select-none text-xs">{descriptor.description}</div>
+        <div className="text-sm font-semibold select-none">{descriptor.name}</div>
+        <div className="text-xs text-muted-foreground select-none">{descriptor.description}</div>
       </div>
     </div>
   );

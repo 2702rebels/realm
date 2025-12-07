@@ -144,7 +144,7 @@ export const Overlay = ({
             animate={animate.to}
             exit={animate.from}
             transition={transition}
-            className={cn("z-overlay fixed inset-0", className)}>
+            className={cn("fixed inset-0 z-overlay", className)}>
             <OverlayContext.Provider value={contextValue}>
               <>
                 {(hasBackdrop || shouldCloseOnOutsideInteraction) && (

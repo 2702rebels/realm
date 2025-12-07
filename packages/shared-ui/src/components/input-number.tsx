@@ -19,7 +19,7 @@ const StepButton = ({
   return (
     <button
       {...buttonProps}
-      className="outline-hidden enabled:hover:bg-secondary enabled:focus:bg-secondary disabled:text-muted flex items-center px-1">
+      className="flex items-center px-1 outline-hidden enabled:hover:bg-secondary enabled:focus:bg-secondary disabled:text-muted">
       {direction === "up" ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
     </button>
   );
@@ -47,7 +47,7 @@ export const InputNumber = ({ stepperVisible = true, ...props }: InputNumberProp
         {...inputProps}
       />
       {stepperVisible && (
-        <div className="border-input bg-background absolute bottom-0 right-0 top-0 m-px grid grid-rows-2 overflow-hidden rounded-r-md border-l">
+        <div className="absolute top-0 right-0 bottom-0 m-px grid grid-rows-2 overflow-hidden rounded-r-md border-l border-input bg-background">
           <StepButton
             direction="up"
             {...incrementButtonProps}

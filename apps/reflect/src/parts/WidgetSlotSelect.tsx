@@ -52,7 +52,7 @@ export const WidgetSlotSelect = ({ descriptor, value, onChange }: WidgetSlotSele
           <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="flex max-h-[calc(var(--radix-popover-content-available-height)-32px)] w-[var(--radix-popover-trigger-width)] overflow-hidden p-0">
+      <PopoverContent className="flex max-h-[calc(var(--radix-popover-content-available-height)-32px)] w-(--radix-popover-trigger-width) overflow-hidden p-0">
         <TopicsExplorer
           className="bg-secondary/20"
           value={value}

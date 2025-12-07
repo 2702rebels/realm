@@ -288,7 +288,7 @@ const DynamicWidget = ({
         height: widget.layout.height * grain,
       }}
       data-dragging={isDragging ? true : undefined}
-      className="nopan pointer-events-auto absolute touch-none data-[dragging]:opacity-20">
+      className="nopan pointer-events-auto absolute touch-none data-dragging:opacity-20">
       <Resizable
         scale={scale}
         grid={[grain, grain]}
@@ -327,7 +327,7 @@ const DynamicWidget = ({
           />
         )}
         {resizing && overlapping && (
-          <div className="ring-destructive absolute inset-0 z-20 rounded-lg ring-2 ring-inset" />
+          <div className="absolute inset-0 z-20 rounded-lg ring-2 ring-destructive ring-inset" />
         )}
       </Resizable>
     </div>
@@ -363,7 +363,7 @@ const DraggableOverlayRealWidget = ({
           widget={widget}
           mode="design"
         />
-        {overlapping && <div className="ring-destructive absolute inset-0 rounded-lg ring-2 ring-inset" />}
+        {overlapping && <div className="absolute inset-0 rounded-lg ring-2 ring-destructive ring-inset" />}
       </div>
     </div>
   );
@@ -392,7 +392,7 @@ const DraggableOverlayTemplateWidget = ({
         widget={widget}
         mode="template"
       />
-      {overlapping && <div className="ring-destructive absolute inset-0 rounded-lg ring-2 ring-inset" />}
+      {overlapping && <div className="absolute inset-0 rounded-lg ring-2 ring-destructive ring-inset" />}
     </div>
   );
 };
@@ -481,7 +481,7 @@ export const DashboardView = ({
   );
 
   return (
-    <div className="bg-background relative flex h-full w-full">
+    <div className="relative flex h-full w-full bg-background">
       <ViewportPane
         ref={viewportRef}
         handle={imperativeRef}
@@ -511,7 +511,7 @@ export const DashboardView = ({
           grain={grain}
         />
       </ViewportPane>
-      <div className="absolute bottom-3 left-3 z-20 flex select-none gap-px">
+      <div className="absolute bottom-3 left-3 z-20 flex gap-px select-none">
         <ControlButton
           onClick={onZoomIn}
           disabled={scale >= maxZoom}
@@ -526,7 +526,7 @@ export const DashboardView = ({
           aria-label="Zoom out">
           <Minus className="size-4 shrink-0" />
         </ControlButton>
-        <div className="bg-secondary flex place-items-center px-2 font-mono text-xs">{Math.round(scale * 100)}%</div>
+        <div className="flex place-items-center bg-secondary px-2 font-mono text-xs">{Math.round(scale * 100)}%</div>
       </div>
       {grid && (
         <Background

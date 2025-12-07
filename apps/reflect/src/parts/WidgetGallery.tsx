@@ -46,7 +46,7 @@ const DraggableWidgetGalleryItem = (props: WidgetGalleryItemProps) => {
       {...listeners}
       data-dragging={isDragging ? true : undefined}
       tabIndex={attributes.tabIndex}
-      className="focus-visible:ring-ring hover:ring-ring flex flex-auto cursor-grab touch-none rounded-md outline-none hover:ring-1 focus-visible:ring-1 data-[dragging]:opacity-20">
+      className="flex flex-auto cursor-grab touch-none rounded-md outline-none hover:ring-1 hover:ring-ring focus-visible:ring-1 focus-visible:ring-ring data-dragging:opacity-20">
       <WidgetGalleryItem {...props} />
     </div>
   );
@@ -85,7 +85,7 @@ export const WidgetGallery = () => {
         {items.evergreen}
         {items.season.map(([season, items]) => (
           <Fragment key={season}>
-            <div className="flex select-none items-center gap-1 text-sm">
+            <div className="flex items-center gap-1 text-sm select-none">
               {season}
               <Separator orientation="horizontal" />
             </div>

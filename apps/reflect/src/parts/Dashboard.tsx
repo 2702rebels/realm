@@ -17,7 +17,7 @@ import type { RuntimeDashboard } from "../stores/Workspace";
 import type { TopicEntryProps } from "./TopicEntry";
 
 const DraggableOverlayTopicEntry = (props: TopicEntryProps) => (
-  <div className="border-muted-foreground/20 bg-accent/90 flex min-w-min rounded-sm border p-2">
+  <div className="flex min-w-min rounded-sm border border-muted-foreground/20 bg-accent/90 p-2">
     <TopicEntry
       {...props}
       inert
@@ -77,7 +77,7 @@ export const Dashboard = ({ dashboard }: DashboardProps) => {
           direction="horizontal"
           autoSaveId="root-layout">
           <Resizable.Panel
-            className="bg-secondary/20 flex flex-col"
+            className="flex flex-col bg-secondary/20"
             id="topics-explorer"
             defaultSize={20}
             minSize={15}
@@ -86,7 +86,7 @@ export const Dashboard = ({ dashboard }: DashboardProps) => {
             {tab === "widgets" && <WidgetGallery />}
             {tab === "channels" && <TopicsExplorer behavior="draggable" />}
             <Tabs
-              className="border-border bg-background mt-auto h-[57px] flex-none border-t"
+              className="mt-auto h-[57px] flex-none border-t border-border bg-background"
               value={tab}
               onValueChange={setTab}
               placement="top">

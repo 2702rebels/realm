@@ -20,17 +20,17 @@ type ModalSlotProps = {
 };
 
 const ModalSlot = ({ modal, template, current }: ModalSlotProps) => (
-  <div className="bg-card relative flex h-full flex-1 basis-full flex-col overflow-hidden rounded-md border">
+  <div className="relative flex h-full flex-1 basis-full flex-col overflow-hidden rounded-md border bg-card">
     <FocusScope shouldCaptureFocus>
       {current && template.closeButtonVisible && (
-        <div className="absolute right-2.5 top-2.5 z-20">
+        <div className="absolute top-2.5 right-2.5 z-20">
           <Button
             onClick={modal.close}
             aria-label="Close"
             variant="ghost"
             className="rounded"
             size="icon">
-            <X className="text-muted-foreground h-6 w-6" />
+            <X className="h-6 w-6 text-muted-foreground" />
           </Button>
         </div>
       )}

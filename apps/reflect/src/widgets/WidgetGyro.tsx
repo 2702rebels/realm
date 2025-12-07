@@ -200,7 +200,7 @@ const Component = ({ data, props }: WidgetComponentProps<PropsType>) => {
   const value = data as ReturnType<typeof transform>;
 
   return (
-    <div className="h-full w-full select-none px-3 py-2">
+    <div className="h-full w-full px-3 py-2 select-none">
       <div className="mb-1 flex items-center justify-between">
         <h1 className="text-sm font-bold">{title(variant)}</h1>
         <div className="font-mono text-sm font-bold">
@@ -242,7 +242,7 @@ const Editor = ({ props, onPropsChange }: WidgetEditorProps<PropsType>) => {
     <EditorContainer>
       <div className="mx-4 grid grid-cols-3 overflow-hidden rounded-md border">
         <button
-          className="hover:bg-secondary/40 focus:bg-secondary/40 disabled:bg-secondary/80 space-y-3 px-6 pb-2 pt-4 outline-none"
+          className="space-y-3 px-6 pt-4 pb-2 outline-none hover:bg-secondary/40 focus:bg-secondary/40 disabled:bg-secondary/80"
           disabled={props.variant === "yaw"}
           onClick={() => selectVariant("yaw")}>
           <ComponentCore
@@ -252,7 +252,7 @@ const Editor = ({ props, onPropsChange }: WidgetEditorProps<PropsType>) => {
           <div className="text-sm">Yaw</div>
         </button>
         <button
-          className="hover:bg-secondary/40 focus:bg-secondary/40 disabled:bg-secondary/80 space-y-3 border-x px-6 pb-2 pt-4 outline-none"
+          className="space-y-3 border-x px-6 pt-4 pb-2 outline-none hover:bg-secondary/40 focus:bg-secondary/40 disabled:bg-secondary/80"
           disabled={props.variant === "pitch"}
           onClick={() => selectVariant("pitch")}>
           <ComponentCore
@@ -262,7 +262,7 @@ const Editor = ({ props, onPropsChange }: WidgetEditorProps<PropsType>) => {
           <div className="text-sm">Pitch</div>
         </button>
         <button
-          className="hover:bg-secondary/40 focus:bg-secondary/40 disabled:bg-secondary/80 space-y-3 px-6 pb-2 pt-4 outline-none"
+          className="space-y-3 px-6 pt-4 pb-2 outline-none hover:bg-secondary/40 focus:bg-secondary/40 disabled:bg-secondary/80"
           disabled={props.variant === "roll"}
           onClick={() => selectVariant("roll")}>
           <ComponentCore

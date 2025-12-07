@@ -47,9 +47,9 @@ export const App = () => {
       />
       <SettingsModal />
       <WidgetPropsEditorModal />
-      <div className="bg-background min-h-screen w-full">
+      <div className="min-h-screen w-full bg-background">
         <div className="overflow-none relative z-0 flex h-screen w-full">
-          <aside className="bg-background w-14 flex-none border-r">
+          <aside className="w-14 flex-none border-r bg-background">
             <NavBar />
           </aside>
           {dashboard && <Dashboard dashboard={dashboard} />}

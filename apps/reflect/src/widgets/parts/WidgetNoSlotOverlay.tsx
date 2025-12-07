@@ -14,7 +14,7 @@ export const WidgetNoSlotOverlay = ({ compact }: WidgetNoSlotOverlayProps) => {
     <div
       ref={ref}
       className="absolute inset-0">
-      <div className="bg-secondary/60 grid h-full w-full select-none place-items-center overflow-hidden rounded-lg p-4 backdrop-blur-sm">
+      <div className="grid h-full w-full place-items-center overflow-hidden rounded-lg bg-secondary/60 p-4 backdrop-blur-sm select-none">
         <div className="flex items-center gap-2">
           <Unplug className="flex-none" />
           {!compact && width >= 150 && <span className="truncate">Not bound</span>}

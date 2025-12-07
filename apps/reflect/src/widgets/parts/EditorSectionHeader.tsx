@@ -1,5 +1,5 @@
 export const EditorSectionHeader = ({ children }: React.PropsWithChildren) => (
-  <div className="bg-secondary/20 flex select-none flex-col gap-1 border-y px-4 py-4">
-    <p className="text-muted-foreground text-sm">{children}</p>
+  <div className="flex flex-col gap-1 border-y bg-secondary/20 px-4 py-4 select-none">
+    <p className="text-sm text-muted-foreground">{children}</p>
   </div>
 );

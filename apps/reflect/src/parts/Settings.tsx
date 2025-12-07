@@ -77,23 +77,23 @@ const SettingsPanel = ({ disabled }: ModalProps) => {
 
   return (
     <>
-      <div className="border-b-border/40 bg-secondary/40 flex items-center gap-2 border-b p-4">
+      <div className="flex items-center gap-2 border-b border-b-border/40 bg-secondary/40 p-4">
         <Icon
           name="i:settings"
           size="sm"
           className="text-secondary-foreground/80"
         />
-        <h1 className="text-secondary-foreground/80 select-none text-lg font-semibold">Settings</h1>
+        <h1 className="text-lg font-semibold text-secondary-foreground/80 select-none">Settings</h1>
       </div>
       <ScrollArea className="flex-1 overflow-hidden">
         <div className="flex flex-col gap-4 pb-4">
-          <div className="bg-secondary/20 flex select-none flex-col gap-1 border-b px-4 py-4">
+          <div className="flex flex-col gap-1 border-b bg-secondary/20 px-4 py-4 select-none">
             <h2 className="text-lg font-medium">Connectivity</h2>
-            <p className="text-muted-foreground flex gap-2 text-sm">
+            <p className="flex gap-2 text-sm text-muted-foreground">
               {networkDiscoveryAlert ? (
                 <>
                   <CircleAlert
-                    className="fill-destructive text-foreground flex-none"
+                    className="flex-none fill-destructive text-foreground"
                     size="20"
                   />
                   {networkDiscoveryAlert}
@@ -147,9 +147,9 @@ const SettingsPanel = ({ disabled }: ModalProps) => {
               />
             </div>
           </div>
-          <div className="bg-secondary/20 flex select-none flex-col gap-1 border-y px-4 py-4">
+          <div className="flex flex-col gap-1 border-y bg-secondary/20 px-4 py-4 select-none">
             <h2 className="text-lg font-medium">User Interface</h2>
-            <p className="text-muted-foreground text-sm">Configure common UI preferences</p>
+            <p className="text-sm text-muted-foreground">Configure common UI preferences</p>
           </div>
           <div className="mx-4 flex items-center gap-2">
             <Switch
@@ -202,7 +202,7 @@ const SettingsPanel = ({ disabled }: ModalProps) => {
             </div>
           </div>
           <div className="mx-4 flex flex-col gap-2 rounded-lg border p-4">
-            <Label className="text-muted-foreground text-sm">
+            <Label className="text-sm text-muted-foreground">
               Control visibility of common sections in the topics browser
             </Label>
             <div className="flex flex-row items-center justify-between">

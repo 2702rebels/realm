@@ -17,9 +17,9 @@ const propsSchema = z.object({
 
 const Placeholder = ({ state }: { state?: boolean }) =>
   state ? (
-    <Video className="text-muted-foreground -translate-1/2 absolute inset-1/2 size-24 stroke-1" />
+    <Video className="absolute inset-1/2 size-24 -translate-1/2 stroke-1 text-muted-foreground" />
   ) : (
-    <VideoOff className="text-muted-foreground -translate-1/2 absolute inset-1/2 size-24 stroke-1" />
+    <VideoOff className="absolute inset-1/2 size-24 -translate-1/2 stroke-1 text-muted-foreground" />
   );
 
 type PropsType = z.infer<typeof propsSchema>;
@@ -34,7 +34,7 @@ const Component = ({ props, mode }: WidgetComponentProps<PropsType>) => {
   const handleLoad = useCallback(() => setError(false), []);
 
   return (
-    <div className="grid h-full w-full select-none place-items-center">
+    <div className="grid h-full w-full place-items-center select-none">
       {mode ? (
         <Placeholder state={configured} />
       ) : configured ? (

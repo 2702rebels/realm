@@ -23,7 +23,7 @@ const SlotInfo = ({ slot }: { slot: string }) => {
     <div className="flex h-7 items-center gap-1.5 overflow-hidden px-1">
       <TopicIcon
         type={channel?.dataType}
-        className="bg-secondary h-5 w-5 flex-none rounded-sm p-1"
+        className="h-5 w-5 flex-none rounded-sm bg-secondary p-1"
       />
       <TruncateText
         variant="head"
@@ -64,8 +64,8 @@ export const WidgetEditableAdorner = ({
   );
 
   return (
-    <div className="ring-accent pointer-events-none absolute inset-0 rounded-lg ring-2">
-      <div className="bg-accent/80 pointer-events-auto absolute right-0 top-0 flex rounded-bl-lg rounded-tr-lg backdrop-blur-sm">
+    <div className="pointer-events-none absolute inset-0 rounded-lg ring-2 ring-accent">
+      <div className="pointer-events-auto absolute top-0 right-0 flex rounded-tr-lg rounded-bl-lg bg-accent/80 backdrop-blur-sm">
         {widget.descriptor.props?.menu && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -105,7 +105,7 @@ export const WidgetEditableAdorner = ({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <div className="bg-accent/80 absolute bottom-0 left-0 right-0 flex flex-col rounded-b-lg rounded-t-sm backdrop-blur-sm">
+      <div className="absolute right-0 bottom-0 left-0 flex flex-col rounded-t-sm rounded-b-lg bg-accent/80 backdrop-blur-sm">
         {widget.slot ? (
           <SlotInfo slot={widget.slot} />
         ) : (

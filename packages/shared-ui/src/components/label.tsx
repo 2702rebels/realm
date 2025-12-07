@@ -7,7 +7,7 @@ import { cn } from "../lib/utils";
 import type { VariantProps } from "class-variance-authority";
 
 const variants = cva(
-  "select-none text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+  "text-sm leading-none font-medium select-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
 );
 
 export const Label = memo(

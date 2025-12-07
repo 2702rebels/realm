@@ -107,7 +107,7 @@ export const FormDescription = ({ className, ...props }: React.ComponentProps<"p
   return (
     <p
       id={formDescriptionId}
-      className={cn("text-muted-foreground text-xs", className)}
+      className={cn("text-xs text-muted-foreground", className)}
       {...props}
     />
   );
@@ -126,7 +126,7 @@ export const FormMessage = ({ className, children, ...props }: React.ComponentPr
   return (
     <p
       id={formMessageId}
-      className={cn("text-destructive text-xs font-medium", className)}
+      className={cn("text-xs font-medium text-destructive", className)}
       {...props}>
       {body}
     </p>

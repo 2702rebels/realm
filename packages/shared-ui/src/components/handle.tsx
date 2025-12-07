@@ -10,7 +10,7 @@ export interface DragHandleProps extends React.ComponentProps<"button"> {
 export const DragHandle = ({ orientation = "vertical", className, ...props }: DragHandleProps) => (
   <Button
     variant="ghost"
-    className={cn("text-foreground hover:bg-background/40 h-8 w-6 cursor-grab p-0", className)}
+    className={cn("h-8 w-6 cursor-grab p-0 text-foreground hover:bg-background/40", className)}
     {...props}>
     {orientation === "horizontal" ? <GripHorizontal className="size-4" /> : <GripVertical className="size-4" />}
   </Button>

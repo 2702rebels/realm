@@ -89,7 +89,7 @@ const ConnectionStatusIndicator = () => {
   );
 
   return (
-    <div className="-mx-2 mt-1 border-t px-3 pb-1 pt-3">
+    <div className="-mx-2 mt-1 border-t px-3 pt-3 pb-1">
       <Tooltip anchor={component}>
         <Tooltip.Content side="right">{formatConnectionStatus(status, address)}</Tooltip.Content>
       </Tooltip>
@@ -128,7 +128,7 @@ const NavBarItem = ({ id, icon, name, overlay, shortcut: shortcut, selected, onP
       {overlay && (
         <div
           className={cn(
-            "pointer-events-none absolute inset-0 grid select-none place-items-center text-center text-xs font-semibold",
+            "pointer-events-none absolute inset-0 grid place-items-center text-center text-xs font-semibold select-none",
             selected ? "text-accent-foreground/80" : "text-muted-foreground group-hover:text-accent-foreground"
           )}>
           {overlay}
@@ -143,7 +143,7 @@ const NavBarItem = ({ id, icon, name, overlay, shortcut: shortcut, selected, onP
         <div className="flex items-center gap-2">
           <div>{name}</div>
           {shortcut && (
-            <kbd className="bg-muted text-foreground/80 pointer-events-none inline-flex select-none items-center gap-1 rounded px-1.5 py-1 text-xs/3">
+            <kbd className="pointer-events-none inline-flex items-center gap-1 rounded bg-muted px-1.5 py-1 text-xs/3 text-foreground/80 select-none">
               {shortcut}
             </kbd>
           )}

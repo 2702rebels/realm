@@ -10,7 +10,7 @@ export const LinePattern = ({ className, size, weight, ...props }: LinePatternPr
   <path
     d={`M${size / 2} 0 V${size} M0 ${size / 2} H${size}`}
     strokeWidth={weight}
-    className={cn("stroke-muted fill-none", className)}
+    className={cn("fill-none stroke-muted", className)}
     {...props}
   />
 );

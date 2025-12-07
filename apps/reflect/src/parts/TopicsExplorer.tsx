@@ -148,7 +148,7 @@ const DraggableTopicEntry = (props: TopicEntryProps) => {
       data-dragging={isDragging ? true : undefined}
       tabIndex={disabled ? -1 : attributes.tabIndex}
       className={cn(
-        "flex flex-grow touch-none overflow-hidden outline-none data-[dragging]:opacity-20",
+        "flex grow touch-none overflow-hidden outline-none data-dragging:opacity-20",
         !disabled && "cursor-grab"
       )}>
       <TopicEntry {...props} />
@@ -238,8 +238,8 @@ export const TopicsExplorer = ({ className, behavior = "default", value, onChang
   return (
     <div className={cn("flex flex-1 flex-col overflow-x-hidden", className)}>
       <div className="flex flex-none items-center overflow-hidden border-b">
-        <div className="focus-within:ring-ring flex flex-1 items-center focus-within:ring-1 focus-within:ring-inset">
-          <Search className="text-accent-foreground/50 ml-2 size-4 shrink-0" />
+        <div className="flex flex-1 items-center focus-within:ring-1 focus-within:ring-ring focus-within:ring-inset">
+          <Search className="ml-2 size-4 shrink-0 text-accent-foreground/50" />
           <Input
             embedded
             placeholder="Search&hellip;"
@@ -288,7 +288,7 @@ export const TopicsExplorer = ({ className, behavior = "default", value, onChang
             }
           />
         ) : (
-          <div className="text-muted-foreground grid h-full w-full select-none place-items-center">
+          <div className="grid h-full w-full place-items-center text-muted-foreground select-none">
             <div className="flex flex-col gap-2 p-8 text-center">
               <Search className="mx-auto size-8 flex-none" />
               No entries matching criteria
@@ -296,7 +296,7 @@ export const TopicsExplorer = ({ className, behavior = "default", value, onChang
           </div>
         )
       ) : (
-        <div className="text-muted-foreground grid h-full w-full select-none place-items-center">
+        <div className="grid h-full w-full place-items-center text-muted-foreground select-none">
           <div className="flex flex-col gap-2 p-8 text-center">
             <SquareDashed className="mx-auto size-8 flex-none" />
             No sources or channels detected

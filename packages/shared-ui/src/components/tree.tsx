@@ -90,7 +90,7 @@ const TreeItem = <T,>({
               defaultValue={d.id}>
               <AccordionPrimitive.Item value={d.id}>
                 <AccordionTrigger
-                  className="data-[selected='true']:text-accent-foreground before:bg-muted/80 data-[selected='true']:before:border-l-accent-foreground/60 data-[selected='true']:before:bg-accent/80 p-2 before:absolute before:left-0 before:-z-10 before:h-9 before:w-full before:opacity-0 hover:before:opacity-100 data-[selected='true']:before:border-l-2 data-[selected='true']:before:opacity-100"
+                  className="p-2 before:absolute before:left-0 before:-z-10 before:h-9 before:w-full before:bg-muted/80 before:opacity-0 hover:before:opacity-100 data-[selected='true']:text-accent-foreground data-[selected='true']:before:border-l-2 data-[selected='true']:before:border-l-accent-foreground/60 data-[selected='true']:before:bg-accent/80 data-[selected='true']:before:opacity-100"
                   data-selected={selectedId === d.id}
                   onClick={() => onSelectionChange(node)}>
                   {renderNode ? renderNode(node, d) : <span className="truncate text-sm">{d.content}</span>}
@@ -108,7 +108,7 @@ const TreeItem = <T,>({
             </AccordionPrimitive.Root>
           ) : (
             <div
-              className="before:bg-muted/80 focus-within:ring-ring focus:outline-hidden data-[selected='true']:text-accent-foreground data-[selected='true']:before:border-l-accent-foreground/60 data-[selected='true']:before:bg-accent/80 flex cursor-pointer items-center p-2 before:absolute before:left-0 before:-z-10 before:h-9 before:w-full before:opacity-0 focus-within:ring-1 focus-within:ring-inset hover:before:opacity-100 data-[selected='true']:before:border-l-2 data-[selected='true']:before:opacity-100"
+              className="flex cursor-pointer items-center p-2 before:absolute before:left-0 before:-z-10 before:h-9 before:w-full before:bg-muted/80 before:opacity-0 focus-within:ring-1 focus-within:ring-ring focus-within:ring-inset hover:before:opacity-100 focus:outline-hidden data-[selected='true']:text-accent-foreground data-[selected='true']:before:border-l-2 data-[selected='true']:before:border-l-accent-foreground/60 data-[selected='true']:before:bg-accent/80 data-[selected='true']:before:opacity-100"
               data-selected={selectedId === d.id}
               onClick={() => onSelectionChange(node)}>
               {renderNode ? renderNode(node, d) : <span className="grow truncate text-sm">{d.content}</span>}
@@ -130,11 +130,11 @@ const AccordionTrigger = ({
   <AccordionPrimitive.Header>
     <AccordionPrimitive.Trigger
       className={cn(
-        "focus-within:ring-ring focus:outline-hidden flex w-full flex-1 items-center gap-1 focus-within:ring-1 focus-within:ring-inset [&[data-state=open]>svg]:first:rotate-90",
+        "flex w-full flex-1 items-center gap-1 focus-within:ring-1 focus-within:ring-ring focus-within:ring-inset focus:outline-hidden [&[data-state=open]>svg]:first:rotate-90",
         className
       )}
       {...props}>
-      <ChevronRight className="text-accent-foreground/50 mr-auto size-4 shrink-0 transition-transform duration-200" />
+      <ChevronRight className="mr-auto size-4 shrink-0 text-accent-foreground/50 transition-transform duration-200" />
       {children}
     </AccordionPrimitive.Trigger>
   </AccordionPrimitive.Header>
@@ -149,7 +149,7 @@ const AccordionContent = ({
 }: React.ComponentProps<typeof AccordionPrimitive.Content>) => (
   <AccordionPrimitive.Content
     className={cn(
-      "data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down overflow-hidden text-sm transition-all",
+      "overflow-hidden text-sm transition-all data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down",
       className
     )}
     {...props}>

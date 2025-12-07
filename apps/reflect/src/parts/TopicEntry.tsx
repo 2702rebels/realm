@@ -45,9 +45,9 @@ const TopicValue = ({ channel }: Pick<TopicEntryProps, "channel">) => {
   // boolean indicator
   if (typeof value === "boolean") {
     return value ? (
-      <SquareCheck className="text-accent-foreground ml-auto size-4 fill-green-500/60" />
+      <SquareCheck className="ml-auto size-4 fill-green-500/60 text-accent-foreground" />
     ) : (
-      <Square className="fill-destructive/60 text-accent-foreground ml-auto size-4" />
+      <Square className="ml-auto size-4 fill-destructive/60 text-accent-foreground" />
     );
   }
 
@@ -77,11 +77,11 @@ export type TopicEntryProps = {
 export const TopicEntry = ({ name, channel, leaf, inert }: TopicEntryProps) => {
   const hasIcon = channel != null || leaf;
   return (
-    <div className="flex flex-grow select-none flex-row items-center gap-2 overflow-hidden">
+    <div className="flex grow flex-row items-center gap-2 overflow-hidden select-none">
       {hasIcon && (
         <TopicIcon
           type={channel?.dataType}
-          className="text-accent-foreground/50 size-4 flex-none"
+          className="size-4 flex-none text-accent-foreground/50"
         />
       )}
       <span className="my-px truncate text-sm">{name}</span>

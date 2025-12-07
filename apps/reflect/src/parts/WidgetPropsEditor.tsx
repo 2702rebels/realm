@@ -24,12 +24,12 @@ const WidgetPropsEditorPanel = ({ disabled, widgetId }: ModalProps & WidgetProps
 
   return (
     <>
-      <div className="border-b-border/40 bg-secondary/40 flex items-center gap-2 border-b p-4">
+      <div className="flex items-center gap-2 border-b border-b-border/40 bg-secondary/40 p-4">
         <Settings2 className="text-secondary-foreground/80" />
-        <h1 className="text-secondary-foreground/80 select-none text-lg font-semibold">{descriptor.name}</h1>
+        <h1 className="text-lg font-semibold text-secondary-foreground/80 select-none">{descriptor.name}</h1>
       </div>
-      <div className="bg-secondary/20 flex select-none flex-col gap-1 border-b px-4 py-4">
-        <p className="text-muted-foreground flex gap-2 text-sm">{descriptor.description}</p>
+      <div className="flex flex-col gap-1 border-b bg-secondary/20 px-4 py-4 select-none">
+        <p className="flex gap-2 text-sm text-muted-foreground">{descriptor.description}</p>
       </div>
       <ScrollArea className="flex-1 overflow-hidden">
         <EditorBlock

@@ -47,7 +47,7 @@ export const TabItem = ({
   return (
     <button
       className={cn(
-        "aria-selected:text-accent-foreground text-muted-foreground hover:not-disabled:text-accent-foreground focus-visible:text-accent-foreground relative flex cursor-pointer select-none flex-nowrap items-center justify-center px-3 text-center font-medium outline-none disabled:pointer-events-none disabled:cursor-default disabled:opacity-60",
+        "relative flex cursor-pointer flex-nowrap items-center justify-center px-3 text-center font-medium text-muted-foreground outline-none select-none hover:not-disabled:text-accent-foreground focus-visible:text-accent-foreground disabled:pointer-events-none disabled:cursor-default disabled:opacity-60 aria-selected:text-accent-foreground",
         className
       )}
       type="button"
@@ -128,7 +128,7 @@ export const Tabs = ({
           {factor > 0 && (
             <div
               className={cn(
-                "after:bg-accent absolute h-0.5 transition-[left] duration-200 after:block after:h-full after:w-full after:rounded-full",
+                "absolute h-0.5 transition-[left] duration-200 after:block after:h-full after:w-full after:rounded-full after:bg-accent",
                 borderless
                   ? placement === "top"
                     ? "top-0"
@@ -136,7 +136,7 @@ export const Tabs = ({
                   : placement === "top"
                     ? "-top-px"
                     : "-bottom-px",
-                variant === "compact" && "after:max-w-7.5 h-1 after:mx-auto after:my-0"
+                variant === "compact" && "h-1 after:mx-auto after:my-0 after:max-w-7.5"
               )}
               aria-hidden
               style={{

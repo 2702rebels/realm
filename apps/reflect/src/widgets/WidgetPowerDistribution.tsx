@@ -103,16 +103,16 @@ const PowerChannel = ({ side, variant, value, label, threshold, className }: Pow
     <div className={cn("flex items-center", side === "right" && "flex-row-reverse", className)}>
       <div
         className={cn(
-          "border-muted-foreground/40 bg-background/60 w-16 border-y px-2 py-1.5",
+          "w-16 border-y border-muted-foreground/40 bg-background/60 px-2 py-1.5",
           side === "left" && "rounded-r-md border-r",
           side === "right" && "rounded-l-md border-l"
         )}>
-        <div className="select-none text-right font-mono text-xs font-bold">
+        <div className="text-right font-mono text-xs font-bold select-none">
           {formatValue(value)}
           {variant === "voltage" ? "V" : "A"}
         </div>
       </div>
-      <div className={cn("select-none px-2 py-1 text-right text-sm font-medium", side === "right" && "text-right")}>
+      <div className={cn("px-2 py-1 text-right text-sm font-medium select-none", side === "right" && "text-right")}>
         {label}
       </div>
     </div>
@@ -120,23 +120,23 @@ const PowerChannel = ({ side, variant, value, label, threshold, className }: Pow
     <div className={cn("flex items-center", side === "right" && "flex-row-reverse", className)}>
       <div
         className={cn(
-          "w-15 border-muted-foreground/40 bg-background/60 border-y px-2 py-1.5",
+          "w-15 border-y border-muted-foreground/40 bg-background/60 px-2 py-1.5",
           side === "left" && "rounded-r-md border-r",
           side === "right" && "rounded-l-md border-l"
         )}>
-        <div className="select-none text-right font-mono text-xs font-bold">{formatValue(value)}A</div>
+        <div className="text-right font-mono text-xs font-bold select-none">{formatValue(value)}A</div>
       </div>
       <div
         className={cn(
-          "relative w-8 select-none bg-slate-700 px-2 py-1 text-[0.625rem] font-normal",
+          "relative w-8 bg-slate-700 px-2 py-1 text-[0.625rem] font-normal select-none",
           side === "left" && "rounded-br-xs",
           side === "right" && "rounded-tl-xs text-right",
-          side === "left" && variant === "pdh-15A" && "rounded-r-xs w-10 py-0.5",
-          side === "right" && variant === "pdh-15A" && "rounded-l-xs w-10 py-0.5",
-          side === "left" && variant === "pdp-30A" && "rounded-r-xs w-12 py-0.5",
-          side === "right" && variant === "pdp-30A" && "rounded-l-xs w-12 py-0.5",
-          side === "left" && variant === "pdp-40A" && "rounded-br-xs w-12 py-0.5",
-          side === "right" && variant === "pdp-40A" && "rounded-bl-xs w-12 py-0.5",
+          side === "left" && variant === "pdh-15A" && "w-10 rounded-r-xs py-0.5",
+          side === "right" && variant === "pdh-15A" && "w-10 rounded-l-xs py-0.5",
+          side === "left" && variant === "pdp-30A" && "w-12 rounded-r-xs py-0.5",
+          side === "right" && variant === "pdp-30A" && "w-12 rounded-l-xs py-0.5",
+          side === "left" && variant === "pdp-40A" && "w-12 rounded-br-xs py-0.5",
+          side === "right" && variant === "pdp-40A" && "w-12 rounded-bl-xs py-0.5",
           alert && "bg-red-800"
         )}>
         •&nbsp;{label}
@@ -144,8 +144,8 @@ const PowerChannel = ({ side, variant, value, label, threshold, className }: Pow
           <div
             className={cn(
               "absolute size-4 bg-slate-700",
-              side === "left" && "rounded-r-xs left-8 top-0",
-              side === "right" && "rounded-l-xs bottom-0 right-8",
+              side === "left" && "top-0 left-8 rounded-r-xs",
+              side === "right" && "right-8 bottom-0 rounded-l-xs",
               alert && "bg-red-800"
             )}
           />
@@ -154,8 +154,8 @@ const PowerChannel = ({ side, variant, value, label, threshold, className }: Pow
           <div
             className={cn(
               "absolute h-1.5 w-4 bg-slate-700",
-              side === "left" && "rounded-t-xs -top-1 right-0",
-              side === "right" && "rounded-t-xs -top-1 left-0",
+              side === "left" && "-top-1 right-0 rounded-t-xs",
+              side === "right" && "-top-1 left-0 rounded-t-xs",
               alert && "bg-red-800"
             )}
           />
@@ -202,7 +202,7 @@ const Component = ({
   const d = data as ReturnType<typeof transform>;
   return (
     <>
-      <h1 className="select-none px-3 py-2 text-sm font-bold">
+      <h1 className="px-3 py-2 text-sm font-bold select-none">
         {variant === "pdh" ? "Power Distribution Hub" : "Power Distribution Panel"}
       </h1>
       {variant === "pdh" ? (

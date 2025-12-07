@@ -243,7 +243,7 @@ const Algae = ({ radius, value, onClick }: AlgaeProps) => {
         fill={value ? "url(#--hatch-diagonal)" : "none"}
         pointerEvents="fill"
         className={cn(
-          "hover:fill-muted-foreground/50 cursor-pointer",
+          "cursor-pointer hover:fill-muted-foreground/50",
           value && "fill-muted-foreground/10 stroke-muted-foreground",
           !value && "stroke-muted-foreground"
         )}
@@ -394,13 +394,13 @@ export const ReefLevel = ({
         <g transform={`translate(${radius},${radius})`}>
           <path
             d={pathOuter}
-            className="stroke-accent fill-none"
+            className="fill-none stroke-accent"
           />
           <path
             d={pathInner}
             pointerEvents="fill"
             className={cn(
-              "stroke-accent fill-none",
+              "fill-none stroke-accent",
               highlighted && "fill-accent/50",
               selected
                 ? "fill-amber-500/15 stroke-amber-500 stroke-2"
@@ -437,7 +437,7 @@ export const ReefLevel = ({
       </svg>
       <div
         className={cn(
-          "text-muted-foreground pointer-events-none absolute inset-0 grid place-items-center text-center font-semibold",
+          "pointer-events-none absolute inset-0 grid place-items-center text-center font-semibold text-muted-foreground",
           highlighted && "text-foreground"
         )}>
         <div>
@@ -483,11 +483,11 @@ export const ReefAlgae = ({ radius, className, value, onClick }: ReefAlgaeProps)
         <g transform={`translate(${radius},${radius})`}>
           <path
             d={pathOuter}
-            className="stroke-accent fill-none"
+            className="fill-none stroke-accent"
           />
           <path
             d={pathInner}
-            className={"stroke-accent fill-none"}
+            className={"fill-none stroke-accent"}
           />
           {rotations.map((rotation, i) => (
             <g
@@ -504,7 +504,7 @@ export const ReefAlgae = ({ radius, className, value, onClick }: ReefAlgaeProps)
       </svg>
       <div
         className={cn(
-          "text-muted-foreground pointer-events-none absolute inset-0 grid place-items-center text-center font-semibold"
+          "pointer-events-none absolute inset-0 grid place-items-center text-center font-semibold text-muted-foreground"
         )}>
         <div className="text-xl">Algae</div>
       </div>

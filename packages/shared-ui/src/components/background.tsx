@@ -39,7 +39,7 @@ export const Background = memo(
 
     return (
       <svg
-        className="fill-muted absolute inset-0 h-full w-full"
+        className="absolute inset-0 h-full w-full fill-muted"
         {...props}>
         <pattern
           id={patternId}

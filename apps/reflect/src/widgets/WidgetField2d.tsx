@@ -139,7 +139,7 @@ const Component = ({ data, props }: WidgetComponentProps<PropsType>) => {
   const ry = field.translate.y * rb * sy;
 
   return (
-    <div className="grid h-full w-full select-none place-items-center">
+    <div className="grid h-full w-full place-items-center select-none">
       <div
         ref={fieldRef}
         className="relative max-h-full max-w-full overflow-hidden"

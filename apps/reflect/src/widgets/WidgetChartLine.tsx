@@ -191,7 +191,7 @@ const WidgetChartLineContent = ({
 const Component = ({ mode, slot, data, props }: WidgetComponentProps<PropsType>) => {
   const d = mode === "template" ? previewData : (data as ReturnType<typeof transform>);
   return (
-    <div className="flex h-full w-full select-none flex-col py-2">
+    <div className="flex h-full w-full flex-col py-2 select-none">
       <div className="mb-1 flex items-center justify-between gap-2 px-3">
         <TruncateText
           variant="head"
