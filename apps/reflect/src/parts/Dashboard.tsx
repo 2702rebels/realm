@@ -1,5 +1,5 @@
 import { DndContext, DragOverlay, useDndContext } from "@dnd-kit/core";
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { Resizable } from "@2702rebels/shared-ui/components/resizable";
@@ -54,7 +54,8 @@ export const Dashboard = ({ dashboard }: DashboardProps) => {
   const actions = useDashboardActions(dashboard.id);
 
   const viewportRef = useRef<HTMLDivElement>(null);
-  const dndProps = useDashboardDnd(dashboard, actions, { grain, gap: true }, viewportRef);
+  const viewportBox = useCallback(() => viewportRef.current?.getBoundingClientRect(), []);
+  const dndProps = useDashboardDnd(dashboard, actions, { grain, gap: true }, viewportBox);
 
   const view = (
     <DashboardView

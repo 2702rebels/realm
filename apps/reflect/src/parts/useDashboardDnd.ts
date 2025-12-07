@@ -18,6 +18,8 @@ import type { Transform } from "@dnd-kit/utilities";
 import type { RuntimeDashboard, RuntimeWidget, useDashboardActions } from "../stores/Workspace";
 import type { TopicEntryProps } from "./TopicEntry";
 
+const zeroRect = { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 } as const;
+
 const keyboardSensorOptions: KeyboardSensorOptions = {};
 const pointerSensorOptions: PointerSensorOptions = {
   activationConstraint: {
@@ -127,9 +129,9 @@ function scaleRect(rect: ClientRect, scale: number): ClientRect {
 }
 
 const restrictToViewport =
-  (viewportNode: HTMLDivElement | null, grain: number, scale: number, vx: number, vy: number): Modifier =>
+  (viewportBox: () => ClientRect | undefined, grain: number, scale: number, vx: number, vy: number): Modifier =>
   ({ draggingNodeRect, transform, active }) => {
-    if (!draggingNodeRect || !viewportNode) {
+    if (!draggingNodeRect) {
       return transform;
     }
 
@@ -144,13 +146,13 @@ const restrictToViewport =
       return transform;
     }
 
-    const viewportNodeRect = viewportNode.getBoundingClientRect();
+    const viewportRect = viewportBox() ?? zeroRect;
     const t = restrictToBoundingRect(
       transform,
       // rescale bbox to undo the "magic" scaling introduced in DraggableOverlayRealWidget,
       // no need to do the same for the template since it occupies its natural dimensions
       type === "template" ? draggingNodeRect : scaleRect(draggingNodeRect, 1 / scale),
-      viewportNodeRect!
+      viewportRect
     );
 
     // snap to the grid based on the grain size
@@ -162,8 +164,8 @@ const restrictToViewport =
     // determine xy offset for templates due to the initial position not aligned with
     // the viewport grid
     if (type === "template" && active?.rect.current.initial) {
-      dx = snapSize - ((active.rect.current.initial.left - viewportNodeRect.left - vx) % snapSize);
-      dy = snapSize - ((active.rect.current.initial.top - viewportNodeRect.top - vy) % snapSize);
+      dx = snapSize - ((active.rect.current.initial.left - viewportRect.left - vx) % snapSize);
+      dy = snapSize - ((active.rect.current.initial.top - viewportRect.top - vy) % snapSize);
 
       // snap to the nearest point
       if (dx > snapSize / 2) {
@@ -189,7 +191,7 @@ const restrictToViewport =
  * @param dashboard dashboard descriptor
  * @param actions dashboard scoped actions
  * @param options additional options
- * @param viewportRef reference to pass to the viewport
+ * @param viewportBox function that returns viewport bounding box
  */
 export function useDashboardDnd(
   dashboard: RuntimeDashboard,
@@ -198,7 +200,7 @@ export function useDashboardDnd(
     grain: number;
     gap: boolean;
   },
-  viewportRef: React.RefObject<HTMLDivElement | null>
+  viewportBox: () => ClientRect | undefined
 ) {
   const { viewport, widgets } = dashboard;
   const scale = viewport?.scale ?? 1;
@@ -212,10 +214,10 @@ export function useDashboardDnd(
   const getWidgetXY = useCallback(
     (widget: RuntimeWidget, isTemplate: boolean, e: DragMoveEvent) => {
       if (isTemplate) {
-        if (viewportRef.current && e.active.rect.current?.initial) {
-          const rect = viewportRef.current.getBoundingClientRect();
-          const dx = e.active.rect.current.initial.left - rect.left - vx;
-          const dy = e.active.rect.current.initial.top - rect.top - vy;
+        if (e.active.rect.current?.initial) {
+          const rect = viewportBox();
+          const dx = e.active.rect.current.initial.left - (rect?.left ?? 0) - vx;
+          const dy = e.active.rect.current.initial.top - (rect?.top ?? 0) - vy;
           return {
             x: toGrain(Math.round((dx + e.delta.x) / scale), grain),
             y: toGrain(Math.round((dy + e.delta.y) / scale), grain),
@@ -233,7 +235,7 @@ export function useDashboardDnd(
         };
       }
     },
-    [viewportRef, grain, scale, vx, vy]
+    [viewportBox, grain, scale, vx, vy]
   );
 
   // drag-and-drop behavior
@@ -314,9 +316,8 @@ export function useDashboardDnd(
 
   // modifiers
   const modifiers = useMemo(
-    // eslint-disable-next-line react-hooks/refs
-    () => [restrictToViewport(viewportRef.current, grain, scale, vx, vy)],
-    [grain, scale, vx, vy, viewportRef]
+    () => [restrictToViewport(viewportBox, grain, scale, vx, vy)],
+    [viewportBox, grain, scale, vx, vy]
   );
 
   return {
