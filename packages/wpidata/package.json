@@ -32,6 +32,6 @@
   "devDependencies": {
     "@2702rebels/eslint-config": "workspace:*",
     "@2702rebels/typescript-config": "workspace:*",
-    "vitest": "4.0.9"
+    "vitest": "4.0.15"
   }
 }
