@@ -33,7 +33,7 @@ export class JsonDataTransformer implements DataTransformer {
 
   public deserialize(value: unknown): DataTypeImpl | undefined {
     if (typeof value === "string") {
-      return JSON.parse(value);
+      return value ? JSON.parse(value) : {};
     }
 
     return JSON.parse(utf8decoder.decode(toUint8Array(value)));

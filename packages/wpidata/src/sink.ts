@@ -514,7 +514,7 @@ export class DataSink {
               }
             } catch (exception) {
               // ignore garbage
-              this.logger(`Transformer '${typeof transformer}' failed to transform data`, exception);
+              this.logger(`Transformer '${typeof transformer}' failed to transform data in channel '${id}'`, exception);
             }
           }
           channel.dlq = undefined;
@@ -560,7 +560,7 @@ export class DataSink {
       }
     } catch (exception) {
       // ignore garbage
-      this.logger(`Transformer '${typeof channel.transformer}' failed to transform data`, exception);
+      this.logger(`Transformer '${typeof channel.transformer}' failed to transform data in channel '${id}'`, exception);
       return false;
     }
 
