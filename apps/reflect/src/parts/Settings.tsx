@@ -147,6 +147,25 @@ const SettingsPanel = ({ disabled }: ModalProps) => {
               />
             </div>
           </div>
+          <div className="grid grid-cols-2 gap-4 px-4">
+            <div className="flex items-center gap-2">
+              <Switch
+                checked={useSettingsStore.use.pingTimeoutOverride()}
+                onCheckedChange={useSettingsStore.set.pingTimeoutOverride}
+                disabled={disabled}
+              />
+              <Label>Override ping timeout (milliseconds)</Label>
+            </div>
+            <InputNumber
+              aria-label="Ping timeout (milliseconds)"
+              value={useSettingsStore.use.pingTimeoutMilliseconds()}
+              onChange={useSettingsStore.set.pingTimeoutMilliseconds}
+              minValue={1000}
+              maxValue={10000}
+              step={500}
+              isDisabled={!useSettingsStore.use.pingTimeoutOverride()}
+            />
+          </div>
           <div className="flex flex-col gap-1 border-y bg-secondary/20 px-4 py-4 select-none">
             <h2 className="text-lg font-medium">User Interface</h2>
             <p className="text-sm text-muted-foreground">Configure common UI preferences</p>

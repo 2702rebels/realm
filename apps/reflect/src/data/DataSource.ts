@@ -5,6 +5,8 @@ export interface DataSource {
   disconnect: () => void;
   /** Updates subscriptions. Passing `null` subscribes to everything. */
   subscribe: (slots: Iterable<string> | null) => void;
+  /** Sets ping timeout. */
+  setPingTimeoutMilliseconds: (value: number | undefined) => void;
   /** Returns current connection state. */
   readonly state: "disconnected" | "connecting" | "connected";
   /** Returns current network latency in microseconds if known. */

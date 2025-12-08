@@ -18,6 +18,10 @@ export type SettingsStore = {
   networkDiscoveryMethod: "ds" | "team" | "localhost" | "dns" | "custom";
   /** Network IP address for `custom` network discovery method */
   networkIpAddress: string | null;
+  /** Ping timeout override */
+  pingTimeoutOverride: boolean;
+  /** Ping timeout in milliseconds */
+  pingTimeoutMilliseconds: number;
   /** LiveWindow section visibility in topics explorer */
   topicsVisibleLW: boolean;
   /** Shuffleboard section visibility in topics explorer */
@@ -40,8 +44,10 @@ export type SettingsStoreActions = {
 const defaultState: SettingsStore = {
   hasHydrated: false,
   teamNumber: null,
-  networkDiscoveryMethod: "ds",
+  networkDiscoveryMethod: "localhost",
   networkIpAddress: null,
+  pingTimeoutOverride: false,
+  pingTimeoutMilliseconds: 1000,
   topicsVisibleLW: false,
   topicsVisibleSB: false,
   topicsVisibleMetadata: false,

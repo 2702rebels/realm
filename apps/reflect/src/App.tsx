@@ -7,7 +7,7 @@ import { Toaster } from "@2702rebels/shared-ui/components/sonner";
 import { useIcons } from "@2702rebels/shared-ui/hooks/useIcons";
 import { ThemeProvider } from "@2702rebels/shared-ui/theme-provider";
 
-import { useRobotNetworkAddress, useSyncWindowTitle } from "./hooks";
+import { useRobotNetworkAddress, useRobotPingTimeoutMilliseconds, useSyncWindowTitle } from "./hooks";
 import { Dashboard } from "./parts/Dashboard";
 import { ModalManager } from "./parts/ModalManager";
 import { NavBar } from "./parts/NavBar";
@@ -18,7 +18,7 @@ import { useDashboard, useWorkspaceStore } from "./stores/Workspace";
 
 import "./global.css";
 
-const { connect, disconnect, subscribe } = dataActions;
+const { connect, disconnect, subscribe, setPingTimeoutMilliseconds } = dataActions;
 
 export const App = () => {
   useIcons();
@@ -32,6 +32,11 @@ export const App = () => {
     }
     return () => disconnect();
   }, [address]);
+
+  const pingTimeoutMilliseconds = useRobotPingTimeoutMilliseconds();
+  useEffect(() => {
+    setPingTimeoutMilliseconds(pingTimeoutMilliseconds);
+  }, [pingTimeoutMilliseconds]);
 
   const slots = useWorkspaceStore((store) => store.slots);
   useEffect(() => {

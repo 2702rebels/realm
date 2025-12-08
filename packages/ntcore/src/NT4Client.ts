@@ -64,6 +64,15 @@ export type NT4ClientOptions = {
    * @returns timeout in milliseconds or -1 to abort
    */
   retryPolicy?: (attempts: number) => number;
+
+  /**
+   * Overrides default timeout for ping-pong packets.
+   *
+   * Defaults:
+   * - NT 4.0: 3000 milliseconds
+   * - NT 4.1: 1000 milliseconds
+   */
+  pingTimeoutMilliseconds?: number;
 };
 
 /** Determines whether the specified predicate callback returns true for any element of a map. */
@@ -93,6 +102,7 @@ export class NT4Client {
   private readonly onTopicUpdated?: NT4ClientOptions["onTopicUpdated"];
   private readonly onDataReceived?: NT4ClientOptions["onDataReceived"];
   private readonly retryPolicy: Required<NT4ClientOptions>["retryPolicy"];
+  private pingTimeoutOverride_ms?: NT4ClientOptions["pingTimeoutMilliseconds"];
 
   private subscriptions = new Map<number, NT4Subscription>();
   private publishedTopics = new Map<string, NT4Topic>();
@@ -199,7 +209,7 @@ export class NT4Client {
         );
 
         let pingPeriod_ms = NetworkSpecs.pingPeriod40;
-        this.pingTimeout_ms = NetworkSpecs.pingTimeout40;
+        this.pingTimeout_ms = this.pingTimeoutOverride_ms ?? NetworkSpecs.pingTimeout40;
 
         if (this.dataChannel.protocol === NetworkSpecs.protocol41) {
           Logger.Default.debug(`[NT4Client] server speaks v4.1, creating separate RTT channel`);
@@ -211,7 +221,7 @@ export class NT4Client {
           }
 
           pingPeriod_ms = NetworkSpecs.pingPeriod41;
-          this.pingTimeout_ms = NetworkSpecs.pingTimeout41;
+          this.pingTimeout_ms = this.pingTimeoutOverride_ms ?? NetworkSpecs.pingTimeout41;
         }
 
         Logger.Default.debug(`[NT4Client] sending timestamp and re-establishing subscriptions`);
@@ -595,6 +605,7 @@ export class NT4Client {
     this.onTopicUpdated = options.onTopicUpdated;
     this.onDataReceived = options.onDataReceived;
     this.retryPolicy = options.retryPolicy ?? NT4Client.defaultRetryPolicy;
+    this.pingTimeoutOverride_ms = options.pingTimeoutMilliseconds;
 
     // data messages channel
     this.dataChannel = new NT4WebSocketAsync(this.serverAddress, this.port, this.clientId, {
@@ -887,6 +898,38 @@ export class NT4Client {
 
     if (this.connectionEstablished && this.serverTimeOffset_μs != null) {
       this.sendValueCore(publishedTopic, value, timestamp);
+    }
+  }
+
+  /**
+   * Returns current ping timeout.
+   *
+   * @returns A value in milliseconds or 0 if the timeout has not been set yet.
+   */
+  public get pingTimeoutMilliseconds() {
+    return this.pingTimeout_ms;
+  }
+
+  /**
+   * Sets ping timeout.
+   *
+   * @param value Timeout in milliseconds or `undefined` to use default protocol timeout value.
+   */
+  public setPingTimeoutMilliseconds(value: number | undefined) {
+    Logger.Default.debug(
+      value != null
+        ? `[NT4Client] ping timeout is set to ${value.toFixed(0)}ms`
+        : `[NT4Client] ping timeout is reset to protocol-based default`
+    );
+
+    this.pingTimeoutOverride_ms = value;
+
+    // update actual timeout value
+    if (value != null) {
+      this.pingTimeout_ms = value;
+    } else {
+      this.pingTimeout_ms =
+        this.dataChannel.protocol === NetworkSpecs.protocol41 ? NetworkSpecs.pingTimeout41 : NetworkSpecs.pingPeriod40;
     }
   }
 }

@@ -132,6 +132,8 @@ type DataStoreActions = {
   disconnect: () => void;
   /** Updates channel subscriptions. Passing `null` subscribes to everything. */
   subscribe: (slots: Iterable<string> | null) => void;
+  /** Sets ping timeout override. */
+  setPingTimeoutMilliseconds: (value: number | undefined) => void;
   /** Invoked periodically on the background thread */
   periodic: () => void;
 };
@@ -202,6 +204,7 @@ const useDataStore = create<DataStore & DataStoreActions>((set, get) => {
     connect: (serverAddress) => get().source.connect(serverAddress),
     disconnect: () => get().source.disconnect(),
     subscribe: (slots) => get().source.subscribe(slots),
+    setPingTimeoutMilliseconds: (value) => get().source.setPingTimeoutMilliseconds(value),
     periodic: () => {
       const { source, sink, robotTime } = get();
       sink.enforceRetention(robotTime);
@@ -229,6 +232,7 @@ const selectActions = (state: DataStoreActions) => ({
   connect: state.connect,
   disconnect: state.disconnect,
   subscribe: state.subscribe,
+  setPingTimeoutMilliseconds: state.setPingTimeoutMilliseconds,
 });
 
 /**

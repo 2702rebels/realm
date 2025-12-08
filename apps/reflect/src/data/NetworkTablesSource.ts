@@ -85,6 +85,7 @@ export class NetworkTablesSource implements DataSource {
         this.sink.enqueue("nt", topic.name, timestamp, value);
       },
       retryPolicy: this.options?.clientOptions?.retryPolicy,
+      pingTimeoutMilliseconds: this.options?.clientOptions?.pingTimeoutMilliseconds,
       secure: this.options?.clientOptions?.secure,
     });
 
@@ -179,6 +180,19 @@ export class NetworkTablesSource implements DataSource {
         );
       }
     }
+  }
+
+  /** Sets ping timeout. */
+  public setPingTimeoutMilliseconds(value: number | undefined) {
+    this.options = {
+      ...this.options,
+      clientOptions: {
+        ...this.options?.clientOptions,
+        pingTimeoutMilliseconds: value,
+      },
+    };
+
+    this.client?.setPingTimeoutMilliseconds(value);
   }
 
   /** Returns current connection state. */

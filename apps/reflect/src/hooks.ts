@@ -50,3 +50,12 @@ export function useRobotNetworkAddress() {
       return networkIpAddress;
   }
 }
+
+/**
+ * Hook that returns effective ping timeout override in milliseconds.
+ */
+export function useRobotPingTimeoutMilliseconds() {
+  const pingTimeoutOverride = useSettingsStore.use.pingTimeoutOverride();
+  const pingTimeoutMilliseconds = useSettingsStore.use.pingTimeoutMilliseconds();
+  return pingTimeoutOverride ? pingTimeoutMilliseconds : undefined;
+}

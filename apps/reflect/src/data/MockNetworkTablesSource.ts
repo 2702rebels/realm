@@ -132,6 +132,8 @@ export class MockNetworkTablesSource implements DataSource {
     }
   }
 
+  public setPingTimeoutMilliseconds() {}
+
   public get state() {
     return this.source?.state ?? "connected";
   }
