@@ -27,4 +27,9 @@ importOrder:
 # [!] prettier-plugin-tailwindcss MUST be last plugin in the list
 plugins:
   - "@ianvs/prettier-plugin-sort-imports"
+  - "prettier-plugin-astro"
   - "prettier-plugin-tailwindcss"
+overrides:
+  - files: "*.astro"
+    options:
+      parser: astro

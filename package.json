@@ -14,13 +14,16 @@
     "test": "vitest",
     "ui:add": "pnpm --filter @2702rebels/shared-ui ui:add",
     "reflect:dev": "pnpm --filter @2702rebels/reflect tauri dev",
-    "reflect:build": "pnpm --filter @2702rebels/reflect tauri build"
+    "reflect:build": "pnpm --filter @2702rebels/reflect tauri build",
+    "reflect-docs:dev": "pnpm --filter @2702rebels/reflect-docs dev",
+    "reflect-docs:build": "pnpm --filter @2702rebels/reflect-docs build"
   },
   "devDependencies": {
     "@2702rebels/eslint-config": "workspace:*",
     "@ianvs/prettier-plugin-sort-imports": "4.7.0",
     "eslint": "9.39.1",
     "prettier": "3.7.4",
+    "prettier-plugin-astro": "0.14.1",
     "prettier-plugin-tailwindcss": "0.7.2",
     "rimraf": "6.1.2",
     "turbo": "2.6.3",

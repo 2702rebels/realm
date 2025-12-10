@@ -27,6 +27,9 @@
     "editor.tabSize": 2,
     "editor.autoIndent": "advanced"
   },
+  "[astro]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
   // allow comments in JSON files (such as configuration files)
   "files.associations": {
     "*.json": "jsonc",
@@ -68,5 +71,6 @@
     "zustand"
   ],
   // required since rust-analyzer does not auto-discover in nested folders
-  "rust-analyzer.linkedProjects": ["apps/reflect/src-tauri/Cargo.toml"]
+  "rust-analyzer.linkedProjects": ["apps/reflect/src-tauri/Cargo.toml"],
+  "prettier.documentSelectors": ["**/*.astro"]
 }
