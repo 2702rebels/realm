@@ -1,6 +1,6 @@
 {
   "productName": "Reflect",
-  "mainBinaryName": "Reflect",
+  "mainBinaryName": "reflect",
   "version": "2025.0.6",
   "identifier": "com.2702rebels",
   "build": {

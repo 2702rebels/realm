@@ -70,18 +70,25 @@ export const Dashboard = ({ dashboard }: DashboardProps) => {
 
   const [tab, setTab] = useState("widgets");
 
+  // auto-save layout to local storage
+  const { defaultLayout, onLayoutChange } = Resizable.useDefaultLayout({
+    groupId: "dashboard-root-layout",
+    storage: localStorage,
+  });
+
   return (
     <DndContext {...dndProps}>
       {designMode ? (
         <Resizable
-          direction="horizontal"
-          autoSaveId="root-layout">
+          orientation="horizontal"
+          defaultLayout={defaultLayout}
+          onLayoutChange={onLayoutChange}>
           <Resizable.Panel
             className="flex flex-col bg-secondary/20"
             id="topics-explorer"
-            defaultSize={20}
-            minSize={15}
-            maxSize={40}
+            defaultSize={300}
+            minSize={200}
+            maxSize={500}
             collapsible>
             {tab === "widgets" && <WidgetGallery />}
             {tab === "channels" && <TopicsExplorer behavior="draggable" />}
@@ -95,11 +102,7 @@ export const Dashboard = ({ dashboard }: DashboardProps) => {
             </Tabs>
           </Resizable.Panel>
           <Resizable.Handle withHandle />
-          <Resizable.Panel
-            id="viewport"
-            defaultSize={80}>
-            {view}
-          </Resizable.Panel>
+          <Resizable.Panel id="viewport">{view}</Resizable.Panel>
         </Resizable>
       ) : (
         <div className="flex flex-1 overflow-hidden">{view}</div>
