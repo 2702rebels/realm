@@ -8,11 +8,6 @@ arrowParens: always
 proseWrap: always
 singleAttributePerLine: true
 importOrderTypeScriptVersion: 5.2.2
-tailwindStylesheet: "./apps/reflect/src/global.css"
-tailwindFunctions:
-  - clsx
-  - cn
-  - cva
 importOrder:
   - "<BUILT_IN_MODULES>"
   - "<THIRD_PARTY_MODULES>"
@@ -27,9 +22,3 @@ importOrder:
 # [!] prettier-plugin-tailwindcss MUST be last plugin in the list
 plugins:
   - "@ianvs/prettier-plugin-sort-imports"
-  - "prettier-plugin-astro"
-  - "prettier-plugin-tailwindcss"
-overrides:
-  - files: "*.astro"
-    options:
-      parser: astro

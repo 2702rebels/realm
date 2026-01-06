@@ -1,7 +1,6 @@
 /* eslint-disable import-x/no-named-as-default-member */
 import eslint from "@eslint/js";
 import eslintConfigPrettier from "eslint-config-prettier/flat";
-import eslintConfigTurbo from "eslint-config-turbo/flat";
 import * as tsResolver from "eslint-import-resolver-typescript";
 import eslintPluginImportX from "eslint-plugin-import-x";
 import tseslint from "typescript-eslint";
@@ -39,7 +38,6 @@ export default [
       },
     }
   ),
-  ...eslintConfigTurbo,
   eslintConfigPrettier,
   {
     ignores: ["dist/**"],

@@ -1,29 +1,36 @@
 {
   "name": "@2702rebels/eslint-config",
-  "description": "Shared monorepo ESLint configurations",
+  "description": "Shared ESLint configurations",
   "version": "1.0.0",
   "license": "BSD-3-Clause",
   "type": "module",
   "exports": {
     "./base": "./base.mjs",
-    "./react-library": "./react-library.mjs",
+    "./monorepo": "./monorepo.mjs",
+    "./react": "./react.mjs",
     "./vite": "./vite.mjs"
+  },
+  "files": [
+    "*.mjs"
+  ],
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "clean": "rimraf .turbo && rimraf node_modules",
     "format": "prettier --write ."
   },
-  "devDependencies": {
-    "@eslint/js": "9.39.2",
-    "@tanstack/eslint-plugin-query": "5.91.2",
-    "eslint-config-prettier": "10.1.8",
-    "eslint-config-turbo": "2.6.3",
-    "eslint-import-resolver-typescript": "4.4.4",
-    "eslint-plugin-import-x": "4.16.1",
-    "eslint-plugin-jsx-a11y": "6.10.2",
-    "eslint-plugin-react": "7.37.5",
-    "eslint-plugin-react-hooks": "7.0.1",
-    "typescript-eslint": "8.50.0"
+  "dependencies": {
+    "@eslint/js": "^9.39.2",
+    "@tanstack/eslint-plugin-query": "^5.91.2",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-config-turbo": "^2.7.2",
+    "eslint-import-resolver-typescript": "^4.4.4",
+    "eslint-plugin-import-x": "^4.16.1",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "typescript-eslint": "^8.51.0"
   },
   "peerDependencies": {
     "eslint": ">=9.0.0"

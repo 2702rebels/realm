@@ -1,6 +1,6 @@
 {
   "name": "@2702rebels/shared",
-  "description": "Shared components",
+  "description": "Shared code, helpers, and types",
   "version": "1.0.0",
   "license": "BSD-3-Clause",
   "type": "module",
@@ -8,11 +8,21 @@
     "./*": "./src/*.ts"
   },
   "files": [
+    "package.json",
+    "README.md",
     "src/**/*",
-    "tsconfig.json"
+    "dist/**/*",
+    "!src/**/*.test.ts",
+    "!dist/**/*.test.*"
   ],
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
+    "access": "public",
+    "exports": {
+      "./*": {
+        "types": "./dist/*.d.ts",
+        "import": "./dist/*.js"
+      }
+    }
   },
   "repository": {
     "type": "git",
@@ -21,7 +31,8 @@
   },
   "scripts": {
     "clean": "rimraf .turbo && rimraf node_modules && rimraf dist",
-    "lint": "eslint --ext .ts src",
+    "build": "rimraf dist && tsc",
+    "lint": "eslint --ext .ts src && tsc --noEmit -p .",
     "lint:fix": "eslint --fix --ext .ts,.tsx src",
     "format": "prettier --write ."
   },
@@ -31,6 +42,6 @@
   "devDependencies": {
     "@2702rebels/eslint-config": "workspace:*",
     "@2702rebels/typescript-config": "workspace:*",
-    "vitest": "4.0.16"
+    "vitest": "^4.0.16"
   }
 }

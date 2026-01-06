@@ -27,27 +27,15 @@
     "editor.tabSize": 2,
     "editor.autoIndent": "advanced"
   },
-  "[astro]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
   // allow comments in JSON files (such as configuration files)
   "files.associations": {
-    "*.json": "jsonc",
-    "*.css": "tailwindcss"
-  },
-  "tailwindCSS.classFunctions": ["clsx", "cn", "cva"],
-  "tailwindCSS.experimental.configFile": {
-    "apps/reflect/src/global.css": ["apps/reflect/src/**", "packages/shared-ui/src/**"]
+    "*.json": "jsonc"
   },
   "cSpell.words": [
     "bitfield",
     "bitshift",
     "choreo",
-    "figtree",
-    "immer",
-    "kode",
     "Lookback",
-    "lucide",
     "msgpack",
     "networktables",
     "ntcore",
@@ -56,21 +44,11 @@
     "protobuf",
     "pubuid",
     "setproperties",
-    "shadcn",
     "Subchannel",
     "subuid",
-    "tailwindcss",
-    "tanstack",
-    "TAURI",
-    "teleop",
     "unannounce",
     "wpidata",
     "WPILIB",
-    "WPILOG",
-    "xyflow",
-    "zustand"
-  ],
-  // required since rust-analyzer does not auto-discover in nested folders
-  "rust-analyzer.linkedProjects": ["apps/reflect/src-tauri/Cargo.toml"],
-  "prettier.documentSelectors": ["**/*.astro"]
+    "WPILOG"
+  ]
 }

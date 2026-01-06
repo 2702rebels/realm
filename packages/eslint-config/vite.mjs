@@ -1,4 +1,4 @@
-import baseConfig from "./react-library.mjs";
+import baseConfig from "./react.mjs";
 
 /**
  * A shared ESLint configuration for Vite-based applications.

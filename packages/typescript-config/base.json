@@ -21,9 +21,10 @@
     // output formatting
     "preserveWatchOutput": true,
     // emit
+    "sourceMap": true,
     "declaration": true,
     "declarationMap": true,
-    "composite": true,
+    "composite": false,
     "inlineSources": false
   },
   "exclude": ["node_modules"]

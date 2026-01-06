@@ -6,10 +6,4 @@ pnpm-lock.json
 # dependencies
 node_modules
 
-# Tauri build
-**/src-tauri/target/**
-
 **/dist/**
-
-# documentation
-apps/*/src/content/docs/**

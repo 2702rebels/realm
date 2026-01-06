@@ -5,7 +5,7 @@ import { pack, StructRepository, unpack } from "./struct";
 import type { StructDescriptor } from "./struct";
 
 const encoder = new TextEncoder();
-const encode = (s: string) => encoder.encode(s).buffer;
+const encode = (s: string) => encoder.encode(s);
 
 describe("schema parser", () => {
   const repository = new StructRepository();
@@ -663,7 +663,7 @@ describe("unpack: string", () => {
   const encodeString = (v: string, length: number) => {
     const array = new Uint8Array(length);
     new TextEncoder().encodeInto(v, array);
-    return array.buffer;
+    return array;
   };
 
   it("with all zeros", () => {

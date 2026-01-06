@@ -1,6 +1,6 @@
 {
   "name": "@2702rebels/typescript-config",
-  "description": "Shared monorepo Typescript configurations",
+  "description": "Shared Typescript configurations",
   "version": "1.0.0",
   "license": "BSD-3-Clause",
   "scripts": {
@@ -10,7 +10,10 @@
   "files": [
     "base.json",
     "library.json",
-    "react-library.json",
+    "react.json",
     "vite.json"
-  ]
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }

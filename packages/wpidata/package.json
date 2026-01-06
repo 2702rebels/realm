@@ -8,11 +8,27 @@
     "./*": "./src/*.ts"
   },
   "files": [
-    "src/**/*.ts",
-    "tsconfig.json"
+    "package.json",
+    "README.md",
+    "src/**/*",
+    "dist/**/*",
+    "!src/**/*.test.ts",
+    "!dist/**/*.test.*"
   ],
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
+    "access": "public",
+    "exports": {
+      "./*": {
+        "import": {
+          "types": "./dist/*.d.mts",
+          "default": "./dist/*.mjs"
+        },
+        "require": {
+          "types": "./dist/*.d.cts",
+          "default": "./dist/*.cjs"
+        }
+      }
+    }
   },
   "repository": {
     "type": "git",
@@ -21,17 +37,18 @@
   },
   "scripts": {
     "clean": "rimraf .turbo && rimraf node_modules && rimraf dist",
-    "lint": "eslint --ext .ts src",
+    "build": "tsdown",
+    "lint": "eslint --ext .ts src && tsc --noEmit -p .",
     "lint:fix": "eslint --fix --ext .ts src",
     "format": "prettier --write ."
   },
   "dependencies": {
-    "@msgpack/msgpack": "3.1.2",
-    "protobufjs": "8.0.0"
+    "@msgpack/msgpack": "^3.1.3",
+    "protobufjs": "^8.0.0"
   },
   "devDependencies": {
     "@2702rebels/eslint-config": "workspace:*",
     "@2702rebels/typescript-config": "workspace:*",
-    "vitest": "4.0.16"
+    "vitest": "^4.0.16"
   }
 }
