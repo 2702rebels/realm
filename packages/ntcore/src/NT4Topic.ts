@@ -69,6 +69,39 @@ export class NT4Topic {
     }
   }
 
+  /** Determines whether topic can accept the specified value. */
+  public canAccept(value: unknown) {
+    switch (this.typeCode) {
+      // primitives
+      case DataTypeCodes.boolean:
+        return typeof value === "boolean";
+      case DataTypeCodes.double:
+      case DataTypeCodes.float:
+        return typeof value === "number";
+      case DataTypeCodes.int:
+        return typeof value === "number" && Number.isInteger(value);
+      case DataTypeCodes.string:
+        return typeof value === "string";
+
+      // arrays of primitives
+      case DataTypeCodes["boolean[]"]:
+        return Array.isArray(value) && value.every((v) => typeof v === "boolean");
+      case DataTypeCodes["double[]"]:
+      case DataTypeCodes["float[]"]:
+        return Array.isArray(value) && value.every((v) => typeof v === "number");
+      case DataTypeCodes["int[]"]:
+        return Array.isArray(value) && value.every((v) => typeof v === "number" && Number.isInteger(v));
+      case DataTypeCodes["string[]"]:
+        return Array.isArray(value) && value.every((v) => typeof v === "string");
+
+      case DataTypeCodes.json:
+        return value !== null && (typeof value === "object" || typeof value === "string");
+
+      default:
+        return true;
+    }
+  }
+
   /** Topic type code. For internal use only. */
   public readonly typeCode: number;
 }

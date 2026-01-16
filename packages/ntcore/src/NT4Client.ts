@@ -883,6 +883,10 @@ export class NT4Client {
       throw new Error("Topic must be published first");
     }
 
+    if (!publishedTopic.canAccept(value)) {
+      throw new Error("Value is not compatible with topic underlying type");
+    }
+
     // timestamps in messages always use the server time base,
     // if the offset has not been established, the client retains
     // the last value and will send it once connection is restored
