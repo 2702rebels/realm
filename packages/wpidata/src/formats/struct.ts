@@ -180,9 +180,20 @@ function unpackStruct(
         throw error(`Failed to unpack struct data: field '${field.identifier}' references unresolved type`);
       }
 
-      const result: Record<string, unknown> = {};
-      unpackStruct(result, field.typeRef, view, byteOffset + field.offset, transformer);
-      sink[field.identifier] = result;
+      // array of nested structures
+      if (field.arraySize != null) {
+        const result: Array<Record<string, unknown>> = [];
+        for (let i = 0; i < field.arraySize; ++i) {
+          const v: Record<string, unknown> = {};
+          unpackStruct(v, field.typeRef, view, byteOffset + field.offset + i * field.size, transformer);
+          result.push(v);
+        }
+        sink[field.identifier] = result;
+      } else {
+        const result: Record<string, unknown> = {};
+        unpackStruct(result, field.typeRef, view, byteOffset + field.offset, transformer);
+        sink[field.identifier] = result;
+      }
     } else if (field.arraySize != null) {
       if (field.type === "char") {
         // array of chars is UTF-8 encoded string
@@ -232,7 +243,26 @@ function packStruct(
         throw error(`Failed to pack struct data: field '${field.identifier}' references unresolved type`);
       }
 
-      packStruct((value ?? {}) as Record<string, unknown>, field.typeRef, view, byteOffset + field.offset, transformer);
+      // array of nested structures
+      if (field.arraySize != null) {
+        if (!Array.isArray(value) || value.length != field.arraySize) {
+          throw error(
+            `Failed to pack struct data: field '${field.identifier}' must be an array of length ${field.arraySize}`
+          );
+        }
+
+        for (let i = 0; i < field.arraySize; ++i) {
+          packStruct(value[i], field.typeRef, view, byteOffset + field.offset + i * field.size, transformer);
+        }
+      } else {
+        packStruct(
+          (value ?? {}) as Record<string, unknown>,
+          field.typeRef,
+          view,
+          byteOffset + field.offset,
+          transformer
+        );
+      }
     } else if (field.arraySize != null) {
       if (field.type === "char") {
         // array of chars is UTF-8 encoded string

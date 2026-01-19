@@ -747,6 +747,10 @@ describe("roundtrip", () => {
   repository.add("test_nested", encode("int32 a;test_char10 b;test_enum c"));
   repository.add("test_sample1", encode("uint8 a;uint8 b;uint16 c;uint16 d;uint16 e;int8 f;bool g;"));
   repository.add("test_sample2", encode("uint32 a;char b[10];"));
+  repository.add("test_struct1", encode("double a;double b;"));
+  repository.add("test_struct2", encode("test_struct1 c;"));
+  repository.add("test_struct3", encode("test_struct1 c[4];"));
+  repository.add("test_struct4", encode("test_struct3 c[2];"));
 
   const roundtrip = (name: string, value: Record<string, unknown>) =>
     unpack(name, pack(name, value, repository), repository, { useEnum: true });
@@ -811,4 +815,49 @@ describe("roundtrip", () => {
     }));
 
   it("incomplete values 2", () => expect(roundtrip("test_sample2", {})).toEqual({ a: 0, b: "" }));
+
+  it("nested struct", () => expectEqualRoundtrip("test_struct2", { c: { a: 1.1, b: 2.1 } }));
+  it("nested struct array", () =>
+    expectEqualRoundtrip("test_struct3", {
+      c: [
+        { a: 1.1, b: 2.1 },
+        { a: 1.2, b: 2.2 },
+        { a: 1.3, b: 2.3 },
+        { a: 1.4, b: 2.4 },
+      ],
+    }));
+
+  it("throws on nested struct array of invalid size", () => {
+    expect(() =>
+      roundtrip("test_struct3", {
+        c: [
+          { a: 1.1, b: 2.1 },
+          { a: 1.2, b: 2.2 },
+          { a: 1.3, b: 2.3 },
+        ],
+      })
+    ).toThrow(`Failed to pack struct data: field 'c' must be an array of length 4`);
+  });
+
+  it("double nested struct array", () =>
+    expectEqualRoundtrip("test_struct4", {
+      c: [
+        {
+          c: [
+            { a: 1.1, b: 2.1 },
+            { a: 1.2, b: 2.2 },
+            { a: 1.3, b: 2.3 },
+            { a: 1.4, b: 2.4 },
+          ],
+        },
+        {
+          c: [
+            { a: 3.1, b: 4.1 },
+            { a: 3.2, b: 4.2 },
+            { a: 3.3, b: 4.3 },
+            { a: 3.4, b: 4.4 },
+          ],
+        },
+      ],
+    }));
 });

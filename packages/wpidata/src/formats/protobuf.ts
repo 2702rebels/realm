@@ -27,6 +27,7 @@ export function unpack(
   const type = repository.root.lookupType(name); // throws on error
   return type.decode(data) as unknown as Record<string, unknown>;
 }
+
 /**
  * Packs JSON object into serialized protobuf data.
  *
