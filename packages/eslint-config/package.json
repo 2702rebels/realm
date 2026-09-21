@@ -1,13 +1,13 @@
 {
   "name": "@2702rebels/eslint-config",
   "description": "Shared ESLint configurations",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "license": "BSD-3-Clause",
   "type": "module",
   "exports": {
     "./base": "./base.mjs",
-    "./monorepo": "./monorepo.mjs",
-    "./react": "./react.mjs",
+    "./react-library": "./react-library.mjs",
+    "./tailwind": "./tailwind.mjs",
     "./vite": "./vite.mjs"
   },
   "files": [
@@ -21,18 +21,17 @@
     "format": "prettier --write ."
   },
   "dependencies": {
-    "@eslint/js": "^9.39.2",
-    "@tanstack/eslint-plugin-query": "^5.91.3",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-config-turbo": "^2.7.5",
-    "eslint-import-resolver-typescript": "^4.4.4",
-    "eslint-plugin-import-x": "^4.16.1",
-    "eslint-plugin-jsx-a11y": "^6.10.2",
-    "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-react-hooks": "^7.0.1",
-    "typescript-eslint": "^8.53.0"
+    "@eslint-react/eslint-plugin": "5.19.1",
+    "@eslint/js": "10.0.1",
+    "@tanstack/eslint-plugin-query": "5.103.1",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-config-turbo": "2.11.2",
+    "eslint-plugin-better-tailwindcss": "4.7.0",
+    "eslint-plugin-perfectionist": "5.11.1",
+    "tailwindcss": "4.3.3",
+    "typescript-eslint": "8.70.0"
   },
   "peerDependencies": {
-    "eslint": ">=9.0.0"
+    "eslint": ">=10.0.0"
   }
 }

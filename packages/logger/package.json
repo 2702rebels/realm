@@ -48,6 +48,6 @@
   "devDependencies": {
     "@2702rebels/eslint-config": "workspace:*",
     "@2702rebels/typescript-config": "workspace:*",
-    "@types/node": "^25.0.9"
+    "@types/node": "26.6.2"
   }
 }

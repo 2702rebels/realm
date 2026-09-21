@@ -1,13 +1,5 @@
 export type DataType =
-  | "boolean"
-  | "string"
-  | "number"
-  | "booleanArray"
-  | "stringArray"
-  | "numberArray"
-  | "json"
-  | "binary"
-  | "composite";
+  "boolean" | "string" | "number" | "booleanArray" | "stringArray" | "numberArray" | "json" | "binary" | "composite";
 
 export type DataTypeImpl =
   | boolean

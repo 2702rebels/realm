@@ -1,11 +1,10 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
-
 import { Enum, Field, Root, Service, Type } from "protobufjs";
 import { FileDescriptorProto } from "protobufjs/ext/descriptor";
 
 import { toUint8Array } from "../utils";
 
 import type { IFileDescriptorProto } from "protobufjs/ext/descriptor";
+
 import type { DataChannel, DataTransformer, DataTypeImpl, StructuredTypeDescriptor } from "../abstractions";
 
 const error = (message: string) => {
@@ -108,28 +107,24 @@ export class ProtobufRepository {
 
     if (fd.messageType) {
       for (const messageType of fd.messageType) {
-        // @ts-expect-error
         filePackage.add(Type.fromDescriptor(messageType, fd.syntax));
       }
     }
 
     if (fd.enumType) {
       for (const enumType of fd.enumType) {
-        // @ts-expect-error
         filePackage.add(Enum.fromDescriptor(enumType));
       }
     }
 
     if (fd.extension) {
       for (const extension of fd.extension) {
-        // @ts-expect-error
         filePackage.add(Field.fromDescriptor(extension));
       }
     }
 
     if (fd.service) {
       for (const service of fd.service) {
-        // @ts-expect-error
         filePackage.add(Service.fromDescriptor(service));
       }
     }
