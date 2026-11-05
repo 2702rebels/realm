@@ -506,6 +506,47 @@ describe("schema parser", () => {
     });
   });
 
+  it("parses enum declaration with multi-character names", () => {
+    expect(
+      repository.add("", encode("enum{unknown=0,autonomous=1,teleoperated=2} uint8 a;"))
+    ).toEqual<StructDescriptor>({
+      name: "",
+      size: 1,
+      fields: [
+        {
+          identifier: "a",
+          type: "uint8",
+          offset: 0,
+          size: 1,
+          enum: new Map<number, string>([
+            [0, "unknown"],
+            [1, "autonomous"],
+            [2, "teleoperated"],
+          ]),
+        },
+      ],
+    });
+  });
+
+  it("parses enum declaration with spaces around names and values", () => {
+    expect(repository.add("", encode("enum { low = 1 , high_2 = -2 } int32 a;"))).toEqual<StructDescriptor>({
+      name: "",
+      size: 4,
+      fields: [
+        {
+          identifier: "a",
+          type: "int32",
+          offset: 0,
+          size: 4,
+          enum: new Map<number, string>([
+            [1, "low"],
+            [-2, "high_2"],
+          ]),
+        },
+      ],
+    });
+  });
+
   it("parses multiple declarations", () => {
     expect(repository.add("", encode("int32 a; int16 b"))).toEqual<StructDescriptor>({
       name: "",
@@ -744,6 +785,8 @@ describe("roundtrip", () => {
   repository.add("test_bitfield16u", encode("uint16 a:4;uint16 b:8;uint16 c:12"));
   repository.add("test_bitfield32u", encode("uint32 a:8;uint32 b:16;uint32 c:24"));
   repository.add("test_bitfield64u", encode("uint64 a:16;uint64 b:32;uint64 c:48"));
+  repository.add("test_bitfield64bool", encode("uint64 a:40;bool b:1;bool c:1;uint64 d:4"));
+  repository.add("test_enum_names", encode("enum{unknown=0,autonomous=1,teleoperated=2,utility=3} uint8 a"));
   repository.add("test_nested", encode("int32 a;test_char10 b;test_enum c"));
   repository.add("test_sample1", encode("uint8 a;uint8 b;uint16 c;uint16 d;uint16 e;int8 f;bool g;"));
   repository.add("test_sample2", encode("uint32 a;char b[10];"));
@@ -792,6 +835,10 @@ describe("roundtrip", () => {
       b: -2,
       c: 281474976710653,
     }));
+
+  it("bool bitfields in a 64-bit block", () =>
+    expectEqualRoundtrip("test_bitfield64bool", { a: 123456789, b: true, c: false, d: 9 }));
+  it("enum with multi-character names", () => expectEqualRoundtrip("test_enum_names", { a: "teleoperated" }));
 
   it("nested", () => expectEqualRoundtrip("test_nested", { a: 42, b: { a: "abc" }, c: { a: "z" } }));
 
@@ -859,5 +906,45 @@ describe("roundtrip", () => {
           ],
         },
       ],
+    }));
+});
+
+describe("WPILib 2027 ControlWord", () => {
+  const repository = new StructRepository();
+  repository.add(
+    "ControlWord",
+    encode(
+      "uint64 opModeHash:56;enum{unknown=0,autonomous=1,teleoperated=2,utility=3} uint64 robotMode:2;" +
+        "bool enabled:1;bool eStop:1;bool fmsAttached:1;bool dsAttached:1;"
+    )
+  );
+
+  /** Little-endian bytes of the 64-bit control word, as the robot publishes them. */
+  const word = (value: bigint) => {
+    const bytes = new Uint8Array(8);
+    new DataView(bytes.buffer).setBigUint64(0, value, true);
+    return bytes;
+  };
+
+  it("decodes enabled test (utility) mode with a driver station attached", () =>
+    expect(unpack("ControlWord", word((3n << 56n) | (1n << 58n) | (1n << 61n)), repository, { useEnum: true })).toEqual(
+      {
+        opModeHash: 0,
+        robotMode: "utility",
+        enabled: true,
+        eStop: false,
+        fmsAttached: false,
+        dsAttached: true,
+      }
+    ));
+
+  it("decodes disabled autonomous mode with an op mode hash", () =>
+    expect(unpack("ControlWord", word(42n | (1n << 56n) | (1n << 60n)), repository, { useEnum: true })).toEqual({
+      opModeHash: 42,
+      robotMode: "autonomous",
+      enabled: false,
+      eStop: false,
+      fmsAttached: true,
+      dsAttached: false,
     }));
 });

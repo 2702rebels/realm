@@ -462,7 +462,8 @@ function decodeBitFieldValue(field: StructFieldDescriptor, view: DataView, byteO
       // |                    = ........ ........ 000xxxxx xxxxxxxx
       // & mask               = 00000000 00000000 000xxxxx xxxxxxxx
       const v = (shift >= 32 ? h32 >>> (shift - 32) : (l32 >>> shift) | (h32 << (32 - shift))) & bitmask(width);
-      return field.type === "int64" ? (v << (32 - width)) >> (32 - width) : v;
+      // booleans share 64-bit blocks with integer bit-fields (e.g. WPILib ControlWord)
+      return field.type === "int64" ? (v << (32 - width)) >> (32 - width) : field.type === "bool" ? v !== 0 : v;
     } else {
       // we have to resort to unsigned case only due to Javascript limitations
       // that prevent us from performing bit manipulations on 64-bit integers
@@ -774,7 +775,7 @@ export class StructRepository {
       // if present `size` and `bits` are mutually exclusive;
       // no attempt is made to allow `enum` specification only for integer data types
       const re =
-        /^(?:(?:enum)?\s*(?:{\s*}|{(?<enum>(?:\s*\w\s*=\s*-?\d+\s*)(?:,\s*\w\s*=\s*-?\d+\s*)*),?\s*}))?\s*(?<type>\w+)\s+(?<id>\w+)\s*(?:(?:\[\s*(?<array>\d+)\s*\])|:\s*(?<bits>[1-9]\d?))?$/i;
+        /^(?:(?:enum)?\s*(?:{\s*}|{(?<enum>(?:\s*\w+\s*=\s*-?\d+\s*)(?:,\s*\w+\s*=\s*-?\d+\s*)*),?\s*}))?\s*(?<type>\w+)\s+(?<id>\w+)\s*(?:(?:\[\s*(?<array>\d+)\s*\])|:\s*(?<bits>[1-9]\d?))?$/i;
 
       const m = re.exec(token);
       if (m == null || m.groups == null) {
@@ -879,7 +880,7 @@ export class StructRepository {
               `Failed to parse schema: enum declaration contains non-integer value '${valueRaw}' in '${id}' field declaration`
             );
           }
-          field.enum.set(enumValue, enumName!);
+          field.enum.set(enumValue, enumName!.trim());
         }
       }
 
