@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "units": {
+    "length": "m",
+    "angle": "rad"
+  },
+  "frame": "wpilib",
+  "root": "base",
+  "generator": {
+    "tool": "cad-export",
+    "tool_version": "0.1.0",
+    "cad_file": "ElevatorRobot.SLDASM",
+    "cad_config": "Export",
+    "solidworks_version": "synthetic sample",
+    "exported_at": "2026-01-01T00:00:00Z",
+    "exporter_version": "0.1.0",
+    "cs_direction": "cs_to_model"
+  },
+  "links": {
+    "base": {
+      "node": "ElevatorRobot",
+      "parent": null
+    },
+    "elevator_stage1": {
+      "node": "Stage1",
+      "parent": "base",
+      "joint": "elevator_stage1"
+    },
+    "elevator_stage2": {
+      "node": "Stage2",
+      "parent": "elevator_stage1",
+      "joint": "elevator_stage2"
+    },
+    "elevator_carriage": {
+      "node": "Carriage",
+      "parent": "elevator_stage2",
+      "joint": "elevator_carriage"
+    },
+    "arm_pivot": {
+      "node": "Boom",
+      "parent": "elevator_carriage",
+      "joint": "arm_pivot"
+    }
+  },
+  "joints": {
+    "elevator_stage1": {
+      "type": "prismatic",
+      "parent": "base",
+      "child": "elevator_stage1",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "limit_min": 0.0,
+      "limit_max": 0.508
+    },
+    "elevator_stage2": {
+      "type": "prismatic",
+      "parent": "elevator_stage1",
+      "child": "elevator_stage2",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "limit_min": 0.0,
+      "limit_max": 0.508
+    },
+    "elevator_carriage": {
+      "type": "prismatic",
+      "parent": "elevator_stage2",
+      "child": "elevator_carriage",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "limit_min": 0.0,
+      "limit_max": 0.4572
+    },
+    "arm_pivot": {
+      "type": "revolute",
+      "parent": "elevator_carriage",
+      "child": "arm_pivot",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "limit_min": -0.174532925199,
+      "limit_max": 1.919862177194
+    }
+  },
+  "elevators": {
+    "elevator": {
+      "type": "continuous",
+      "stages": [
+        "elevator_stage1",
+        "elevator_stage2",
+        "elevator_carriage"
+      ]
+    }
+  }
+}

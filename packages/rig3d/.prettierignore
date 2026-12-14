@@ -1,0 +1,11 @@
+# package manager files
+pnpm-lock.yaml
+yarn.lock
+pnpm-lock.json
+
+# dependencies
+node_modules
+
+**/dist/**
+# copies of cad-export output, kept byte for byte
+src/test/fixtures/**

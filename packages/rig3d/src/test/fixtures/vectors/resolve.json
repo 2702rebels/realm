@@ -1,0 +1,183 @@
+{
+  "description": "Full resolve cases against samples/robot.rig.example.json. Inputs and expected values are SI. joint_inputs: by joint name. elevator_inputs: by elevator name (its total extension).",
+  "doc": "samples/robot.rig.example.json",
+  "tolerance": 1e-09,
+  "cases": [
+    {
+      "name": "everything at zero",
+      "joint_inputs": {},
+      "elevator_inputs": {},
+      "expected": {
+        "camera_fixed": 0.0,
+        "elevator_stage1": 0.0,
+        "elevator_stage2": 0.0,
+        "elevator_stage3": 0.0,
+        "arm_pivot": 0.0,
+        "azimuth_fl": 0.0,
+        "azimuth_fr": 0.0,
+        "azimuth_bl": 0.0,
+        "azimuth_br": 0.0
+      }
+    },
+    {
+      "name": "the elevator drives its stages, and every other joint takes its own value",
+      "joint_inputs": {
+        "arm_pivot": 1.0,
+        "azimuth_fl": 0.5,
+        "azimuth_fr": -0.5,
+        "azimuth_bl": 3.5,
+        "azimuth_br": -7.0
+      },
+      "elevator_inputs": {
+        "elevator": 0.7
+      },
+      "expected": {
+        "camera_fixed": 0.0,
+        "elevator_stage1": 0.0,
+        "elevator_stage2": 0.25,
+        "elevator_stage3": 0.45,
+        "arm_pivot": 1.0,
+        "azimuth_fl": 0.5,
+        "azimuth_fr": -0.5,
+        "azimuth_bl": 3.5,
+        "azimuth_br": -7.0
+      }
+    },
+    {
+      "name": "the stages move one after another: here the first stage has started",
+      "joint_inputs": {},
+      "elevator_inputs": {
+        "elevator": 1.2
+      },
+      "expected": {
+        "camera_fixed": 0.0,
+        "elevator_stage1": 0.25,
+        "elevator_stage2": 0.5,
+        "elevator_stage3": 0.45,
+        "arm_pivot": 0.0,
+        "azimuth_fl": 0.0,
+        "azimuth_fr": 0.0,
+        "azimuth_bl": 0.0,
+        "azimuth_br": 0.0
+      }
+    },
+    {
+      "name": "the elevator stops at its total travel",
+      "joint_inputs": {},
+      "elevator_inputs": {
+        "elevator": 5.0
+      },
+      "expected": {
+        "camera_fixed": 0.0,
+        "elevator_stage1": 0.5,
+        "elevator_stage2": 0.5,
+        "elevator_stage3": 0.45,
+        "arm_pivot": 0.0,
+        "azimuth_fl": 0.0,
+        "azimuth_fr": 0.0,
+        "azimuth_bl": 0.0,
+        "azimuth_br": 0.0
+      }
+    },
+    {
+      "name": "a stage of an elevator ignores its own input",
+      "joint_inputs": {
+        "elevator_stage1": 0.3,
+        "elevator_stage3": 0.1
+      },
+      "elevator_inputs": {},
+      "expected": {
+        "camera_fixed": 0.0,
+        "elevator_stage1": 0.0,
+        "elevator_stage2": 0.0,
+        "elevator_stage3": 0.0,
+        "arm_pivot": 0.0,
+        "azimuth_fl": 0.0,
+        "azimuth_fr": 0.0,
+        "azimuth_bl": 0.0,
+        "azimuth_br": 0.0
+      }
+    },
+    {
+      "name": "a stage of an elevator ignores its own input, also next to an elevator value",
+      "joint_inputs": {
+        "elevator_stage2": 0.4
+      },
+      "elevator_inputs": {
+        "elevator": 0.3
+      },
+      "expected": {
+        "camera_fixed": 0.0,
+        "elevator_stage1": 0.0,
+        "elevator_stage2": 0.0,
+        "elevator_stage3": 0.3,
+        "arm_pivot": 0.0,
+        "azimuth_fl": 0.0,
+        "azimuth_fr": 0.0,
+        "azimuth_bl": 0.0,
+        "azimuth_br": 0.0
+      }
+    },
+    {
+      "name": "values of the other joints pass through unchanged, also outside their limits; a joint without an input is 0",
+      "joint_inputs": {
+        "arm_pivot": 40.0,
+        "azimuth_bl": -1000.0
+      },
+      "elevator_inputs": {},
+      "expected": {
+        "camera_fixed": 0.0,
+        "elevator_stage1": 0.0,
+        "elevator_stage2": 0.0,
+        "elevator_stage3": 0.0,
+        "arm_pivot": 40.0,
+        "azimuth_fl": 0.0,
+        "azimuth_fr": 0.0,
+        "azimuth_bl": -1000.0,
+        "azimuth_br": 0.0
+      }
+    },
+    {
+      "name": "a fixed joint ignores its input",
+      "joint_inputs": {
+        "camera_fixed": 3.0,
+        "arm_pivot": 0.25
+      },
+      "elevator_inputs": {},
+      "expected": {
+        "camera_fixed": 0.0,
+        "elevator_stage1": 0.0,
+        "elevator_stage2": 0.0,
+        "elevator_stage3": 0.0,
+        "arm_pivot": 0.25,
+        "azimuth_fl": 0.0,
+        "azimuth_fr": 0.0,
+        "azimuth_bl": 0.0,
+        "azimuth_br": 0.0
+      }
+    },
+    {
+      "name": "an input for a name that is not a joint or not an elevator is left out",
+      "joint_inputs": {
+        "not_a_joint": 3.0,
+        "azimuth_fl": 1.5,
+        "elevator": 0.9
+      },
+      "elevator_inputs": {
+        "not_an_elevator": 2.0,
+        "arm_pivot": 0.7
+      },
+      "expected": {
+        "camera_fixed": 0.0,
+        "elevator_stage1": 0.0,
+        "elevator_stage2": 0.0,
+        "elevator_stage3": 0.0,
+        "arm_pivot": 0.0,
+        "azimuth_fl": 1.5,
+        "azimuth_fr": 0.0,
+        "azimuth_bl": 0.0,
+        "azimuth_br": 0.0
+      }
+    }
+  ]
+}

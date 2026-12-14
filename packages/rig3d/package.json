@@ -1,0 +1,57 @@
+{
+  "name": "@2702rebels/rig3d",
+  "description": "Animates cad-export robot models (<name>.glb + <name>.rig.json) in three.js scenes.",
+  "version": "0.0.0",
+  "license": "BSD-3-Clause",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "files": [
+    "package.json",
+    "README.md",
+    "src/**/*",
+    "dist/**/*",
+    "!src/**/*.test.ts",
+    "!src/test/**",
+    "!dist/**/*.test.*"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      "./*": {
+        "import": {
+          "types": "./dist/*.d.mts",
+          "default": "./dist/*.mjs"
+        },
+        "require": {
+          "types": "./dist/*.d.cts",
+          "default": "./dist/*.cjs"
+        }
+      }
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/2702rebels/realm.git",
+    "directory": "packages/rig3d"
+  },
+  "scripts": {
+    "clean": "rimraf .turbo && rimraf node_modules && rimraf dist",
+    "build": "tsdown",
+    "lint": "eslint --ext .ts src && tsc --noEmit -p .",
+    "lint:fix": "eslint --fix --ext .ts src",
+    "format": "prettier --write ."
+  },
+  "peerDependencies": {
+    "three": ">=0.182.0"
+  },
+  "devDependencies": {
+    "@2702rebels/eslint-config": "workspace:*",
+    "@2702rebels/typescript-config": "workspace:*",
+    "@types/node": "26.6.2",
+    "@types/three": "0.187.0",
+    "three": "0.187.0",
+    "vitest": "5.0.1"
+  }
+}

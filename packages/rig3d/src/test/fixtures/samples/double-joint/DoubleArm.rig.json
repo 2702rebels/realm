@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "units": {
+    "length": "m",
+    "angle": "rad"
+  },
+  "frame": "wpilib",
+  "root": "base",
+  "generator": {
+    "tool": "cad-export",
+    "tool_version": "0.1.0",
+    "cad_file": "DoubleArm.SLDASM",
+    "cad_config": "Export",
+    "solidworks_version": "synthetic sample",
+    "exported_at": "2026-01-01T00:00:00Z",
+    "exporter_version": "0.1.0",
+    "cs_direction": "cs_to_model"
+  },
+  "links": {
+    "base": {
+      "node": "DoubleArm",
+      "parent": null
+    },
+    "shoulder": {
+      "node": "Arm",
+      "parent": "base",
+      "joint": "shoulder"
+    },
+    "elbow": {
+      "node": "Forearm",
+      "parent": "shoulder",
+      "joint": "elbow"
+    }
+  },
+  "joints": {
+    "shoulder": {
+      "type": "revolute",
+      "parent": "base",
+      "child": "shoulder",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "limit_min": null,
+      "limit_max": null
+    },
+    "elbow": {
+      "type": "revolute",
+      "parent": "shoulder",
+      "child": "elbow",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "limit_min": null,
+      "limit_max": null
+    }
+  },
+  "elevators": {}
+}

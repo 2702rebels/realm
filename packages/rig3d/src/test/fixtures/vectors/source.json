@@ -1,0 +1,20 @@
+{
+  "description": "Shared source-mapping cases: value = (invert ? -1 : 1) * to_si(raw, units) * scale + offset. Used by Python and TS tests.",
+  "tolerance": 1e-9,
+  "cases": [
+    { "name": "no source",            "raw": 1.25, "source": null,                                   "expected": 1.25 },
+    { "name": "SI passthrough",       "raw": 0.5,  "source": { "key": "k" },                         "expected": 0.5 },
+    { "name": "degrees",              "raw": 90,   "source": { "key": "k", "units": "deg" },         "expected": 1.5707963267948966 },
+    { "name": "rotations",            "raw": 0.25, "source": { "key": "k", "units": "rot" },         "expected": 1.5707963267948966 },
+    { "name": "rpm",                  "raw": 60,   "source": { "key": "k", "units": "rpm" },         "expected": 6.283185307179586 },
+    { "name": "rps",                  "raw": 0.5,  "source": { "key": "k", "units": "rps" },         "expected": 3.141592653589793 },
+    { "name": "rad/s",                "raw": 3.5,  "source": { "key": "k", "units": "rad/s" },       "expected": 3.5 },
+    { "name": "deg/s",                "raw": 90,   "source": { "key": "k", "units": "deg/s" },       "expected": 1.5707963267948966 },
+    { "name": "inches",               "raw": 10,   "source": { "key": "k", "units": "in" },          "expected": 0.254 },
+    { "name": "millimeters",          "raw": 250,  "source": { "key": "k", "units": "mm" },          "expected": 0.25 },
+    { "name": "invert",               "raw": 0.3,  "source": { "key": "k", "invert": true },         "expected": -0.3 },
+    { "name": "scale",                "raw": 2,    "source": { "key": "k", "scale": 0.5 },           "expected": 1.0 },
+    { "name": "offset (SI, after)",   "raw": 90,   "source": { "key": "k", "units": "deg", "offset": 0.1 }, "expected": 1.6707963267948966 },
+    { "name": "all together",         "raw": 180,  "source": { "key": "k", "units": "deg", "scale": 0.5, "invert": true, "offset": 1.0 }, "expected": -0.5707963267948966 }
+  ]
+}

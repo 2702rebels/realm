@@ -1,0 +1,227 @@
+/**
+ * `@2702rebels/rig3d/three`: poses a cad-export model (`<name>.glb`) loaded into three.js
+ * (cad-export docs/format.md, "Posing the model"). Depends only on three and ./format. Usage:
+ *
+ *   const poser = createPoser(gltf.scene, doc);
+ *   if (poser.problems.length) console.warn(poser.problems.join("\n"));
+ *   poser.pose({ arm_pivot: 1.0, arm_extend: 0.2 }); // one SI value per joint (rad / m)
+ *   poser.pose({ arm_pivot: 1.0 }, { lift: 0.9 });    // plus one value per elevator (total extension, m)
+ *
+ * Every call computes node transforms from the cached rest transforms, so
+ * calls never accumulate.
+ */
+import * as THREE from "three";
+
+import { resolveJointValues, type Joint, type RobotJoints } from "./format";
+
+/** One posable joint: the child link node plus its rest transform. */
+export interface PoseTarget {
+  joint: string;
+  def: Joint;
+  node: THREE.Object3D;
+  restPosition: THREE.Vector3;
+  restQuaternion: THREE.Quaternion;
+  /** Unit joint axis in the node's local frame at rest. */
+  axis: THREE.Vector3;
+  /**
+   * Unit axis for the quaternion multiply: `axis` passed through the node's
+   * scale. Equals `axis` unless the node is mirrored (det < 0 matrix in the glb,
+   * loaded by three.js as a negative scale).
+   */
+  rotationAxis: THREE.Vector3;
+  /** +1, or -1 when the parent chain (below `root`) is mirrored. */
+  angleSign: number;
+}
+
+/** A joint whose child link node could not be found under the root. */
+export interface MissingNode {
+  joint: string;
+  link: string;
+  node: string | undefined;
+}
+
+export interface Poser {
+  /** Posable joints, keyed by joint name. */
+  targets: Map<string, PoseTarget>;
+  /** Joints that are skipped because their link node is missing. */
+  missing: Array<MissingNode>;
+  /** Human-readable problems (missing nodes, bad axes). Empty when all is well. */
+  problems: Array<string>;
+  /**
+   * Apply resolved SI joint values (m / rad). Joints absent from `values` go to rest.
+   * Values are applied as given.
+   */
+  apply(values: Record<string, number>): void;
+  /**
+   * Resolve joint and elevator inputs with resolveJointValues (fixed joints stay at 0,
+   * joints without an input go to 0, the stages of an elevator take their values from the
+   * elevator's value), apply them, and return the values. The inputs of plain joints are
+   * not limited: such a joint goes wherever its value says.
+   */
+  pose(jointInputs?: Record<string, number>, elevatorInputs?: Record<string, number>): Record<string, number>;
+  /** Put every joint back at rest. */
+  reset(): void;
+}
+
+/** A node's extras.cad_export as GLTFLoader puts it in `userData`, when it is an object. */
+function cadExtras(o: THREE.Object3D): Record<string, unknown> | undefined {
+  const e: unknown = o.userData?.cad_export;
+  return typeof e === "object" && e !== null && !Array.isArray(e) ? (e as Record<string, unknown>) : undefined;
+}
+
+/**
+ * Whether a node's extras mark it as a link node: `link`, and no `role` (a part
+ * node and an assembly node have a role). The root node is a link node too: the
+ * root link's node, with `format_version` beside `link`.
+ */
+export function isLinkExtras(o: THREE.Object3D): boolean {
+  const e = cadExtras(o);
+  return e !== undefined && e.link !== undefined && e.role === undefined;
+}
+
+/** Whether a node's extras are the root node's: they have `format_version`. */
+export function isRootExtras(o: THREE.Object3D): boolean {
+  return cadExtras(o)?.format_version !== undefined;
+}
+
+/**
+ * Find a link's node (or any node) by its name in the file, the name that
+ * `links.<name>.node` gives. Several nodes may have the name (a part node is
+ * named by its part, and parts may be named like anything else), so a node
+ * whose extras mark it as a link node wins; otherwise the first node with the
+ * name.
+ *
+ * GLTFLoader changes names: it replaces white space with `_` and drops
+ * `[ ] . : /` (a link node `R25-A300 INTAKE` becomes `R25-A300_INTAKE`), and
+ * it de-duplicates object names across nodes *and* meshes (a 2-primitive mesh
+ * "arm" becomes objects "arm_1", "arm_2", which can collide with a link node
+ * named "arm_1"). It keeps each node's name from the file in `userData.name`
+ * (meshes don't get one), so that is matched first; `.name` is only matched on
+ * objects without one (scenes built by hand).
+ *
+ * Nothing here depends on where the node is: a link node may sit inside
+ * assembly nodes, below other nodes, before or after its parts.
+ */
+export function findNode(root: THREE.Object3D, name: string): THREE.Object3D | undefined {
+  let link: THREE.Object3D | undefined;
+  let first: THREE.Object3D | undefined;
+  root.traverse((o) => {
+    if (link || o.userData?.name !== name) return;
+    if (isLinkExtras(o)) link = o;
+    else first ??= o;
+  });
+  if (link || first) return link ?? first;
+  root.traverse((o) => {
+    if (link || o.userData?.name !== undefined || o.name !== name) return;
+    if (isLinkExtras(o)) link = o;
+    else first ??= o;
+  });
+  return link ?? first;
+}
+
+/**
+ * The root node (the Z-up to Y-up wrapper, whose extras have `format_version`),
+ * whatever its name. Since 2026-12-11 it is named after the robot's CAD file
+ * (`RattleSnake`, `Arc Flash`) and is also the root link's node; before, it was
+ * a node of its own named `robot`. Several nodes with `format_version` (not
+ * written by the exporter): the first, depth first. None: as findNode finds
+ * `robot` (a file without the format's extras).
+ */
+export function findRootNode(root: THREE.Object3D): THREE.Object3D | undefined {
+  let found: THREE.Object3D | undefined;
+  root.traverse((o) => {
+    if (!found && isRootExtras(o)) found = o;
+  });
+  return found ?? findNode(root, "robot");
+}
+
+/** The name of findRootNode in earlier versions of this file. */
+export const findRobotNode = findRootNode;
+
+export function createPoser(root: THREE.Object3D, doc: RobotJoints): Poser {
+  const targets = new Map<string, PoseTarget>();
+  const missing: Array<MissingNode> = [];
+  const problems: Array<string> = [];
+
+  for (const [name, def] of Object.entries(doc.joints)) {
+    const link = doc.links[def.child];
+    const nodeName = link?.node;
+    const node = nodeName === undefined ? undefined : findNode(root, nodeName);
+    if (!node) {
+      missing.push({ joint: name, link: def.child, node: nodeName });
+      problems.push(
+        link
+          ? `joint "${name}": link "${def.child}" node "${nodeName}" not found in the model`
+          : `joint "${name}": child link "${def.child}" is not in links`
+      );
+      continue;
+    }
+    const axis = new THREE.Vector3().fromArray(def.axis);
+    if (!(axis.length() > 1e-9)) {
+      problems.push(`joint "${name}": axis ${JSON.stringify(def.axis)} is zero`);
+      continue;
+    }
+    axis.normalize();
+    // Mirrored frames (docs/raw-format.md: det < 0 rest transforms are written as a
+    // node matrix; three.js loads them as quaternion + negative scale S). The motion
+    // must be right-handed about the physical axis in the robot frame:
+    //   rest * Rot_a(sign(det P) * v), P = parent chain, and with rest = T R S:
+    //   T R S Rot_a(phi) = T R Rot_{S a}(det(S) * phi) S, det(S) * det(W) = det(P).
+    // Without mirroring this reduces to rest.quaternion * axisAngle(axis, v).
+    const rotationAxis = axis.clone().multiply(node.scale);
+    if (!(rotationAxis.length() > 1e-9)) {
+      problems.push(`joint "${name}": node "${nodeName}" has a degenerate scale`);
+      continue;
+    }
+    rotationAxis.normalize();
+    let parentDet = 1;
+    for (let o = node.parent; o && o !== root; o = o.parent) {
+      o.updateMatrix();
+      parentDet *= o.matrix.determinant();
+    }
+    targets.set(name, {
+      joint: name,
+      def,
+      node,
+      restPosition: node.position.clone(),
+      restQuaternion: node.quaternion.clone(),
+      axis,
+      rotationAxis,
+      angleSign: parentDet < 0 ? -1 : 1,
+    });
+  }
+
+  const q = new THREE.Quaternion();
+  const d = new THREE.Vector3();
+
+  function apply(values: Record<string, number>): void {
+    for (const t of targets.values()) {
+      const v = values[t.joint] ?? 0;
+      t.node.position.copy(t.restPosition);
+      t.node.quaternion.copy(t.restQuaternion);
+      if (t.def.type === "revolute" || t.def.type === "continuous") {
+        // A continuous joint's value here is its angle (spinAngle in joints.ts), not its speed.
+        t.node.quaternion.multiply(q.setFromAxisAngle(t.rotationAxis, t.angleSign * v));
+      } else if (t.def.type === "prismatic") {
+        // rest.quaternion.rotate(axis) * v, through the node's (mirroring) scale.
+        t.node.position.add(d.copy(t.rotationAxis).applyQuaternion(t.restQuaternion).multiplyScalar(v));
+      }
+      // fixed: stays at rest
+    }
+  }
+
+  return {
+    targets,
+    missing,
+    problems,
+    apply,
+    pose(jointInputs = {}, elevatorInputs = {}) {
+      const values = resolveJointValues(doc, jointInputs, elevatorInputs);
+      apply(values);
+      return values;
+    },
+    reset() {
+      apply({});
+    },
+  };
+}
