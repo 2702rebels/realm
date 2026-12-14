@@ -406,6 +406,17 @@ describe("docProblems", () => {
     ]);
   });
 
+  it("reports an elevator with the name of a joint, a stage or any other: names must be distinct", () => {
+    const sameAsStage = {
+      ...elevatorDoc("continuous"),
+      elevators: { elevator_stage1: elevatorDoc("continuous").elevators!.elevator! },
+    };
+    expect(docProblems(sameAsStage)).toEqual([
+      'elevator "elevator_stage1" has the name of a joint: joint and elevator names must be distinct',
+    ]);
+    expect(docProblems(elevatorDoc("cascade"))).toEqual([]); // "elevator" is no joint's name
+  });
+
   it("loads a file that still has mechanism groups from an older version, whatever they look like", () => {
     const doc = makeArmDoc() as unknown as Record<string, unknown> & {
       joints: Record<string, Record<string, unknown>>;

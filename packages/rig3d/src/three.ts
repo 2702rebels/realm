@@ -13,6 +13,7 @@
 import * as THREE from "three";
 
 import { resolveJointValues, type Joint, type RobotJoints } from "./format";
+import { createRigState, type RigState, type RigStateOptions } from "./state";
 
 /** One posable joint: the child link node plus its rest transform. */
 export interface PoseTarget {
@@ -222,6 +223,57 @@ export function createPoser(root: THREE.Object3D, doc: RobotJoints): Poser {
     },
     reset() {
       apply({});
+    },
+  };
+}
+
+/**
+ * One robot in a scene: its controls (createRigState) bound to its model (createPoser). Create one per loaded model;
+ * rigs share nothing, so a scene can hold several robots, also clones of one model (`gltf.scene.clone()` keeps the
+ * names and extras a rig finds nodes by).
+ *
+ *   const rig = createRig(gltf.scene, doc, { smoothing: 0.03 });
+ *   rig.set("arm_pivot", 1.0);                     // a plain joint or an elevator, SI
+ *   rig.setSource("/Robot/Elevator/height", 30);   // a raw robot value, through the file's source mapping
+ *   // each frame:
+ *   if (rig.update(dt)) render();                  // true when the pose changed
+ */
+export interface Rig extends RigState {
+  /** The model's root, as given. */
+  readonly root: THREE.Object3D;
+  /** The poser that moves the link nodes (its targets hold each joint's node and rest transform). */
+  readonly poser: Poser;
+  /** Joints that cannot move because their link node is not in the model, and bad axes (createPoser). */
+  readonly problems: ReadonlyArray<string>;
+  /** As RigState.update, and poses the model when the values changed. */
+  update(dt: number): boolean;
+  /** As RigState.reset, and puts the model back in the pose of the CAD at once. */
+  reset(): void;
+}
+
+/**
+ * Bind a rig file to a loaded model. Throws for a rig file that cannot be posed (docProblems); a joint whose node is
+ * missing is reported in `problems` and the rest still move. The model is posed once, at the pose of the CAD.
+ */
+export function createRig(root: THREE.Object3D, doc: RobotJoints, options: RigStateOptions = {}): Rig {
+  const state = createRigState(doc, options);
+  const poser = createPoser(root, doc);
+  state.update(0);
+  poser.apply(state.values());
+  return {
+    ...state,
+    poser,
+    problems: poser.problems,
+    reset() {
+      state.reset();
+      state.update(0);
+      poser.apply(state.values());
+    },
+    root,
+    update(dt) {
+      const changed = state.update(dt);
+      if (changed) poser.apply(state.values());
+      return changed;
     },
   };
 }

@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/2702rebels/realm/blob/main/packages/rig3d/schema/rig.schema.json",
+  "title": "<name>.rig.json (the rig file)",
+  "description": "Joint description for an articulated robot model (<name>.glb, next to it). Owned by @2702rebels/rig3d; see FORMAT.md in that package for the rules a schema cannot express (cross-references, the link tree, elevator stages, distinct names).",
+  "type": "object",
+  "required": ["version", "units", "frame", "root", "links", "joints"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": {
+      "description": "Format version. Bumped on breaking changes.",
+      "const": 1
+    },
+    "units": {
+      "description": "Units of every length/angle in this file. Fixed to SI.",
+      "type": "object",
+      "required": ["length", "angle"],
+      "additionalProperties": false,
+      "properties": {
+        "length": { "const": "m" },
+        "angle": { "const": "rad" }
+      }
+    },
+    "frame": {
+      "description": "Robot coordinate convention. 'wpilib' = X forward, Y left, Z up. The glb wraps the robot in a root node that converts this to glTF's Y-up.",
+      "const": "wpilib"
+    },
+    "root": {
+      "description": "Name of the root link (everything not inside another link).",
+      "$ref": "#/$defs/name"
+    },
+    "generator": {
+      "description": "Provenance info written by the exporter. Informational only.",
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "tool": { "type": "string" },
+        "tool_version": { "type": "string" },
+        "cad_file": { "type": "string", "description": "The file name of the top-level assembly, without its folder." },
+        "cad_config": { "type": "string" },
+        "cad_revision": { "type": "string" },
+        "solidworks_version": { "type": "string" },
+        "exported_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "links": {
+      "description": "Rigid bodies, keyed by link name.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": { "$ref": "#/$defs/link" }
+    },
+    "joints": {
+      "description": "Joints, keyed by joint name. Each joint moves exactly one child link relative to its parent.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": { "$ref": "#/$defs/joint" }
+    },
+    "elevators": {
+      "description": "Elevators, keyed by elevator name. Each one drives its stage joints from one value: its total extension in meters. Elevator names must differ from every joint name (one name space for set(name)). See FORMAT.md, 'Elevators'.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": { "$ref": "#/$defs/elevator" }
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "vec3": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "link": {
+      "type": "object",
+      "required": ["node", "parent"],
+      "additionalProperties": false,
+      "properties": {
+        "node": {
+          "description": "Name of the glTF node in the glb (<name>.glb) for this link.",
+          "type": "string",
+          "minLength": 1
+        },
+        "parent": {
+          "description": "Parent link name, or null for the root link.",
+          "oneOf": [{ "$ref": "#/$defs/name" }, { "type": "null" }]
+        },
+        "joint": {
+          "description": "Name of the joint that moves this link, if any.",
+          "$ref": "#/$defs/name"
+        },
+        "display_name": { "type": "string" }
+      }
+    },
+    "joint": {
+      "type": "object",
+      "required": ["type", "parent", "child", "axis"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "description": "revolute: a rotation, its value an angle. prismatic: a slide, its value a distance. continuous: a rotation driven by a speed, its value (and its limits) in rad/s. fixed: no motion.",
+          "enum": ["revolute", "prismatic", "continuous", "fixed"]
+        },
+        "parent": { "$ref": "#/$defs/name" },
+        "child": { "$ref": "#/$defs/name" },
+        "axis": {
+          "description": "Unit motion axis in the joint frame, which is the child node's local frame at rest (usually [0,0,1]).",
+          "$ref": "#/$defs/vec3"
+        },
+        "limit_min": {
+          "description": "Lower end of the joint's travel, measured from the zero pose (m or rad), or null for no limit. On a continuous joint, the lowest speed (rad/s). Data only: nothing clamps a plain joint's value. Elevators use the limits of their stages.",
+          "type": ["number", "null"]
+        },
+        "limit_max": {
+          "description": "Upper end of the joint's travel, measured from the zero pose (m or rad), or null for no limit. On a continuous joint, the highest speed (rad/s).",
+          "type": ["number", "null"]
+        },
+        "kind": {
+          "description": "swerve_module: the steering joint of a swerve module (then corner is required, and type must be revolute). Its angle is treated as wrapped: rig3d smooths it the short way round.",
+          "enum": ["swerve_module"]
+        },
+        "corner": {
+          "description": "Swerve corner, for kind = swerve_module.",
+          "enum": ["fl", "fr", "bl", "br"]
+        },
+        "source": { "$ref": "#/$defs/source" },
+        "display_name": { "type": "string" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "swerve_module" } }, "required": ["kind"] },
+          "then": { "required": ["corner"], "properties": { "type": { "const": "revolute" } } }
+        }
+      ]
+    },
+    "elevator": {
+      "type": "object",
+      "required": ["type", "stages"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "description": "cascade: every stage moves the same distance. continuous: the stages move one after another, the final stage first.",
+          "enum": ["cascade", "continuous"]
+        },
+        "stages": {
+          "description": "The prismatic joints of the stages, stage 1 (the one that rides on what carries the elevator) first. Stage k rides on stage k-1.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/name" },
+          "minItems": 2,
+          "uniqueItems": true
+        },
+        "source": {
+          "description": "Maps onto the elevator's value (its total extension, meters).",
+          "$ref": "#/$defs/source"
+        },
+        "display_name": { "type": "string" }
+      }
+    },
+    "source": {
+      "description": "Optional hint for consumers: where the value comes from and how to convert it. Hand-edited; preserved across re-exports. value = (invert ? -1 : 1) * to_si(raw, units) * scale + offset.",
+      "type": "object",
+      "required": ["key"],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "description": "Robot-state key, e.g. a NetworkTables topic like /Robot/Arm/angle.",
+          "type": "string",
+          "minLength": 1
+        },
+        "units": {
+          "description": "Units of the raw value. Defaults to the joint's SI unit (m or rad, rad/s on a continuous joint; m for an elevator).",
+          "enum": ["m", "mm", "cm", "in", "ft", "rad", "deg", "rot", "rad/s", "deg/s", "rpm", "rps"]
+        },
+        "scale": { "type": "number", "default": 1 },
+        "offset": {
+          "description": "Added after conversion, in SI units (m, rad, or rad/s on a continuous joint).",
+          "type": "number",
+          "default": 0
+        },
+        "invert": { "type": "boolean", "default": false }
+      }
+    }
+  }
+}

@@ -288,6 +288,9 @@ export function docProblems(doc: unknown): Array<string> {
       out.push(`elevator "${name}" is not an object`);
       continue;
     }
+    if (Object.hasOwn(d.joints!, name)) {
+      out.push(`elevator "${name}" has the name of a joint: joint and elevator names must be distinct`);
+    }
     const { type, stages } = e as { type?: unknown; stages?: unknown };
     if (type !== "cascade" && type !== "continuous") {
       out.push(`elevator "${name}": unknown type ${JSON.stringify(type)} (cascade or continuous)`);

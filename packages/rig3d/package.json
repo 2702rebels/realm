@@ -1,15 +1,18 @@
 {
   "name": "@2702rebels/rig3d",
-  "description": "Animates cad-export robot models (<name>.glb + <name>.rig.json) in three.js scenes.",
+  "description": "The rig file format for articulated robot models (<name>.glb + <name>.rig.json), and posing them in three.js.",
   "version": "0.0.0",
   "license": "BSD-3-Clause",
   "type": "module",
   "exports": {
+    "./rig.schema.json": "./schema/rig.schema.json",
     "./*": "./src/*.ts"
   },
   "files": [
     "package.json",
     "README.md",
+    "FORMAT.md",
+    "schema/*.json",
     "src/**/*",
     "dist/**/*",
     "!src/**/*.test.ts",
@@ -19,6 +22,7 @@
   "publishConfig": {
     "access": "public",
     "exports": {
+      "./rig.schema.json": "./schema/rig.schema.json",
       "./*": {
         "import": {
           "types": "./dist/*.d.mts",
@@ -51,6 +55,7 @@
     "@2702rebels/typescript-config": "workspace:*",
     "@types/node": "26.6.2",
     "@types/three": "0.187.0",
+    "ajv": "8.17.1",
     "three": "0.187.0",
     "vitest": "5.0.1"
   }
