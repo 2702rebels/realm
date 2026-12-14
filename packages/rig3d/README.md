@@ -12,12 +12,13 @@ too:
   `@2702rebels/rig3d/rig.schema.json`.
 - `docProblems(doc)` from `@2702rebels/rig3d/format`: the checks rig3d runs before it poses a file.
 
-| Import                              | Contents                                                                                                                             | Needs          |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
-| `@2702rebels/rig3d/three`           | `createRig` (one robot in a scene), `createPoser`, `findNode`, `findRootNode`, `isLinkExtras`                                        | `three` (peer) |
-| `@2702rebels/rig3d/state`           | `createRigState`: a robot's controls, sources, smoothing and spin, without a renderer                                                | nothing        |
-| `@2702rebels/rig3d/format`          | Rig file types, `docProblems`, `resolveJointValues`, `distributeElevator`, `elevatorRange`, `stageLimits`, `sourceToSI`, `spinAngle` | nothing        |
-| `@2702rebels/rig3d/rig.schema.json` | The JSON Schema of the rig file                                                                                                      | nothing        |
+| Import                              | Contents                                                                                                                             | Needs                                          |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| `@2702rebels/rig3d/three`           | `createRig` (one robot in a scene), `createPoser`, `findNode`, `findRootNode`, `isLinkExtras`                                        | `three` (peer)                                 |
+| `@2702rebels/rig3d/react`           | `useRig`, `useRigSources`: rigs in react-three-fiber scenes                                                                          | `react`, `@react-three/fiber` (optional peers) |
+| `@2702rebels/rig3d/state`           | `createRigState`: a robot's controls, sources, smoothing and spin, without a renderer                                                | nothing                                        |
+| `@2702rebels/rig3d/format`          | Rig file types, `docProblems`, `resolveJointValues`, `distributeElevator`, `elevatorRange`, `stageLimits`, `sourceToSI`, `spinAngle` | nothing                                        |
+| `@2702rebels/rig3d/rig.schema.json` | The JSON Schema of the rig file                                                                                                      | nothing                                        |
 
 ```ts
 import { createRig } from "@2702rebels/rig3d/three";
@@ -56,5 +57,56 @@ swerve module (`kind: "swerve_module"`) eases the short way round, because robot
 is a 2° turn. Every other joint eases along the plain difference, so a turret going from 10° to 350° sweeps the long
 way, as it does on the robot. (A per-joint `wrap_behavior` field may replace the `kind` rule later: see FORMAT.md,
 "Planned".)
+
+## React (react-three-fiber)
+
+`useRig(scene, doc, options)` makes a rig for one model in an r3f scene and updates it in r3f's frame loop. Loading
+stays the app's (drei's `useGLTF`, Draco, Suspense):
+
+```tsx
+import { useGLTF } from "@react-three/drei";
+import { useRig } from "@2702rebels/rig3d/react";
+
+function Robot({ doc, arm, lift }: { doc: RobotJoints; arm: number; lift: number }) {
+  const { scene: loaded } = useGLTF("/RattleSnake.glb");
+  const { scene, rig } = useRig(loaded, doc, { smoothing: 0.03 });
+  useEffect(() => {
+    rig.set("arm_pivot", arm);
+    rig.set("elevator", lift);
+  }, [rig, arm, lift]);
+  return <primitive object={scene} />;
+}
+```
+
+- **One copy per robot.** `useGLTF` gives every caller the same cached scene, so `useRig` poses a copy of it (geometry
+  and materials shared). Two `<Robot>`s of one model move independently. `clone: false` poses the given scene itself and
+  puts it back at rest on unmount.
+- **`frameloop="demand"` works.** `set`, `setSource` and `reset` ask r3f for a frame, and so does every frame in which
+  something still moves (smoothing, a spinning joint). A robot at rest costs no frames.
+- **Keep `doc` stable** (load it once, or `useMemo`): a new object makes a new rig.
+
+`useRigSources(rig, subscribe)` connects a rig's `source` keys to a data source. `subscribe(keys, onValue)` starts a
+subscription and returns its stop function; the hook feeds each number to `rig.setSource`. With `@2702rebels/ntcore`,
+whose client reports all values through one callback, route them by topic name:
+
+```ts
+const listeners = new Set<(key: string, raw: unknown) => void>();
+const client = new NT4Client("10.27.2.2", "dashboard", {
+  onDataReceived: (topic, value) => listeners.forEach((l) => l(topic.name, value)),
+});
+client.connect();
+
+const subscribeNT = (keys: ReadonlyArray<string>, onValue: (key: string, raw: unknown) => void) => {
+  const subscription = client.subscribe(keys, {});
+  listeners.add(onValue);
+  return () => {
+    listeners.delete(onValue);
+    client.unsubscribe(subscription);
+  };
+};
+
+// in a component:
+useRigSources(rig, subscribeNT);
+```
 
 **Unknown sections** of a rig file (from a newer exporter) are ignored and listed in `rig.notes`.

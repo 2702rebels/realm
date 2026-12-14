@@ -139,6 +139,25 @@ export function findRootNode(root: THREE.Object3D): THREE.Object3D | undefined {
 /** The name of findRootNode in earlier versions of this file. */
 export const findRobotNode = findRootNode;
 
+/**
+ * A link node's rest transform: the one it had when the first poser bound it, kept in `userData.rig3dRest` from
+ * then on. So a second rig on the same model (a new rig file, React re-creating a rig) gets the real rest even when
+ * an earlier rig left the model posed, and so does a clone of a posed model (Object3D.clone copies userData).
+ */
+function restOf(node: THREE.Object3D): { restPosition: THREE.Vector3; restQuaternion: THREE.Quaternion } {
+  const stored = node.userData.rig3dRest as { position?: unknown; quaternion?: unknown } | undefined;
+  const valid = (v: unknown, n: number): v is Array<number> =>
+    Array.isArray(v) && v.length === n && v.every((x) => typeof x === "number" && Number.isFinite(x));
+  if (!stored || !valid(stored.position, 3) || !valid(stored.quaternion, 4)) {
+    node.userData.rig3dRest = { position: node.position.toArray(), quaternion: node.quaternion.toArray() };
+    return { restPosition: node.position.clone(), restQuaternion: node.quaternion.clone() };
+  }
+  return {
+    restPosition: new THREE.Vector3().fromArray(stored.position),
+    restQuaternion: new THREE.Quaternion().fromArray(stored.quaternion),
+  };
+}
+
 export function createPoser(root: THREE.Object3D, doc: RobotJoints): Poser {
   const targets = new Map<string, PoseTarget>();
   const missing: Array<MissingNode> = [];
@@ -184,8 +203,7 @@ export function createPoser(root: THREE.Object3D, doc: RobotJoints): Poser {
       joint: name,
       def,
       node,
-      restPosition: node.position.clone(),
-      restQuaternion: node.quaternion.clone(),
+      ...restOf(node),
       axis,
       rotationAxis,
       angleSign: parentDet < 0 ? -1 : 1,

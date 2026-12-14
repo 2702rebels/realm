@@ -1,9 +1,9 @@
 import { defineConfig } from "tsdown";
 
 export default defineConfig({
-  entry: ["./src/format.ts", "./src/state.ts", "./src/three.ts"],
+  entry: ["./src/format.ts", "./src/react.ts", "./src/state.ts", "./src/three.ts"],
   format: ["esm", "cjs"],
-  external: [/^three(\/.*)?$/],
+  external: [/^three(\/.*)?$/, /^react(\/.*)?$/, /^@react-three\//],
   dts: {
     sourcemap: true,
   },
