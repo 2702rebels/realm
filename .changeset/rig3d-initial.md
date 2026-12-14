@@ -2,4 +2,18 @@
 "@2702rebels/rig3d": minor
 ---
 
-New package: rig file format and three.js posing for cad-export robot models, extracted from the cad-export viewer.
+New package: animates articulated robot models (`<name>.glb` + `<name>.rig.json`) in three.js scenes, one rig per
+model, so a scene can hold several robots.
+
+- `@2702rebels/rig3d/three`: `createRig(scene, doc)` binds a rig file to a loaded model. Controls (plain joints and
+  elevators) are set by name in SI units, or from raw robot values through the file's `source` mappings, and
+  `update(dt)` poses the model, returning whether anything moved. Also `createPoser` and the link node lookup.
+- `@2702rebels/rig3d/state`: the same controls without a renderer. Continuous joints spin at their speed, and optional
+  smoothing turns swerve modules the short way round.
+- `@2702rebels/rig3d/react`: `useRig` and `useRigSources` for react-three-fiber. Each robot gets its own copy of the
+  model, and with `frameloop="demand"` frames are requested only while something moves.
+- `@2702rebels/rig3d/format`: rig file types, value resolution (elevators, sources), and `docProblems`.
+- The rig file format (version 1) is now owned and documented here: `FORMAT.md` and `schema/rig.schema.json`
+  (`@2702rebels/rig3d/rig.schema.json`), for anyone writing an exporter. Joint and elevator names must be distinct.
+
+The posing code and its tests come from the cad-export viewer.
