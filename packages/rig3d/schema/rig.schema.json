@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/2702rebels/realm/blob/main/packages/rig3d/schema/rig.schema.json",
   "title": "<name>.rig.json (the rig file)",
-  "description": "Joint description for an articulated robot model (<name>.glb, next to it). Owned by @2702rebels/rig3d; see FORMAT.md in that package for the rules a schema cannot express (cross-references, the link tree, elevator stages, distinct names).",
+  "description": "Joint description for an articulated robot model, embedded in its <name>.glb (extensions.REBELS_rig3d) and kept as <name>.rig.json while authoring. Owned by @2702rebels/rig3d; see FORMAT.md in that package for the rules a schema cannot express (cross-references, the link tree, elevator stages, distinct names).",
   "type": "object",
   "required": ["version", "units", "frame", "root", "links", "joints"],
   "additionalProperties": false,

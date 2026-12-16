@@ -1,6 +1,6 @@
 /**
- * `@2702rebels/rig3d/format`: rig file types (`<name>.rig.json`, `robot.joints.json` before
- * 2026-12-11), value resolution and structural checks (docProblems).
+ * `@2702rebels/rig3d/format`: rig document types (the rig embedded in a `.glb`, FORMAT.md; `robot.joints.json`
+ * before 2026-12-11), value resolution and structural checks (docProblems).
  *
  * Framework-free and dependency-free. It turns joint inputs and elevator inputs into
  * one SI value per joint (resolveJointValues) and maps a robot-state value
@@ -250,7 +250,7 @@ export function resolveJointValues(
 }
 
 /**
- * Light structural checks on a parsed rig file (`<name>.rig.json`), so a viewer can say
+ * Light structural checks on a rig document (FORMAT.md, section 3), so a viewer can say
  * "schema mismatch" instead of crashing. Not a full schema validation: keys the
  * format does not have (such as `limits` or `groups` from an older version) are
  * not reported. An elevator is checked as far as posing needs it: an unknown

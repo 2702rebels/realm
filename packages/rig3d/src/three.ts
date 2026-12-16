@@ -1,6 +1,6 @@
 /**
  * `@2702rebels/rig3d/three`: poses a cad-export model (`<name>.glb`) loaded into three.js
- * (cad-export docs/format.md, "Posing the model"). Depends only on three and ./format. Usage:
+ * (cad-export docs/format.md, "Posing the model"). Depends only on three, ./format, ./glb and ./state. Usage:
  *
  *   const poser = createPoser(gltf.scene, doc);
  *   if (poser.problems.length) console.warn(poser.problems.join("\n"));
@@ -9,10 +9,13 @@
  *
  * Every call computes node transforms from the cached rest transforms, so
  * calls never accumulate.
+ *
+ * A rig embedded in the model (FORMAT.md, "The embedded rig") is read with `rigOf(gltf)`.
  */
 import * as THREE from "three";
 
 import { resolveJointValues, type Joint, type RobotJoints } from "./format";
+import { embeddedRig } from "./glb";
 import { createRigState, type RigState, type RigStateOptions } from "./state";
 
 /** One posable joint: the child link node plus its rest transform. */
@@ -294,4 +297,26 @@ export function createRig(root: THREE.Object3D, doc: RobotJoints, options: RigSt
       return changed;
     },
   };
+}
+
+/** What rigOf reads of a model loaded by three's GLTFLoader (or drei's useGLTF): its parser's JSON and its userData. */
+export interface LoadedGltf {
+  parser?: { json?: unknown };
+  userData?: Record<string, unknown>;
+}
+
+/**
+ * The rig embedded in a model loaded by three's GLTFLoader (or drei's useGLTF), or undefined when it has none
+ * (FORMAT.md, "The embedded rig"). Read from `gltf.parser.json`, else from `gltf.userData.gltfExtensions`, where three
+ * puts the file's unknown top-level extensions. Returns the same object on every call, so it can be passed to useRig
+ * as is. The rig is not checked: createRig throws for one that cannot be posed (docProblems).
+ *
+ *   const gltf = useGLTF(url);
+ *   const doc = rigOf(gltf);
+ */
+export function rigOf(gltf: LoadedGltf): RobotJoints | undefined {
+  const fromJson = embeddedRig(gltf.parser?.json);
+  if (fromJson) return fromJson;
+  const extensions = gltf.userData?.gltfExtensions;
+  return embeddedRig({ extensions });
 }

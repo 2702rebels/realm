@@ -34,6 +34,16 @@ export function exportFiles(dir: string): { doc: string; glb: string } {
   return { doc: path.join(dir, `${name}.rig.json`), glb: path.join(dir, `${name}.glb`) };
 }
 
+/**
+ * Every export folder the suites run on: the committed samples (fixtures/samples/<name>), plus CAD_EXPORT_SAMPLE_DIR
+ * when it is set (another build of the exporter).
+ */
+export function sampleExportDirs(): Array<string> {
+  const dirs = ["single-joint", "double-joint", "arm-slide", "elevator"].map(sampleDir);
+  if (process.env.CAD_EXPORT_SAMPLE_DIR) dirs.push(path.resolve(process.env.CAD_EXPORT_SAMPLE_DIR));
+  return dirs;
+}
+
 export function readJson(file: string): unknown {
   return JSON.parse(fs.readFileSync(file, "utf8")) as unknown;
 }

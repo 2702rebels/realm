@@ -1,14 +1,19 @@
 # The rig file format, version 1
 
-A robot model for rig3d is two files from the same export, used together:
+A robot for rig3d is one file, `<name>.glb`: a glTF 2.0 model with its rig embedded in it
+([The embedded rig](#the-embedded-rig)). That file is what apps load.
 
-| File              | What it is                                                                                                                                 |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `<name>.glb`      | glTF 2.0 binary: the meshes, and a node tree with **one node per link** whose origin sits on its joint                                     |
-| `<name>.rig.json` | The rig file: links, joints, elevators, and optional robot-state mappings. JSON Schema: [schema/rig.schema.json](./schema/rig.schema.json) |
+| Part      | What it is                                                                                                                                                |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The model | glTF 2.0 binary: the meshes, and a node tree with **one node per link** whose origin sits on its joint (section 2)                                        |
+| The rig   | A JSON document: links, joints, elevators, and optional robot-state mappings (section 3). JSON Schema: [schema/rig.schema.json](./schema/rig.schema.json) |
 
-This document is the contract for anyone writing an exporter. A pair of files that follows it loads and poses in every
-app that uses rig3d. cad-export (SolidWorks) is one such exporter; nothing here depends on it.
+The rig may also be kept as a file of its own, `<name>.rig.json`, while authoring: an exporter may write one for editing
+by hand or for its own tools. rig3d does not look for such a file. It must be embedded in the model before an app uses
+the model; `embedRig` from `@2702rebels/rig3d/glb` does that.
+
+This document is the contract for anyone writing an exporter. A model that follows it loads and poses in every app that
+uses rig3d. cad-export (SolidWorks) is one such exporter; nothing here depends on it.
 
 The words **must** and **should** are requirements; everything else is explanation. Section 6 lists how to check your
 output.
@@ -23,8 +28,8 @@ Contents: [1. Units and frames](#1-units-and-frames) · [2. The `.glb`](#2-the-g
 
 ## 1. Units and frames
 
-- **Lengths in metres, angles in radians**, everywhere in both files. A continuous joint's speed is in radians per
-  second.
+- **Lengths in metres, angles in radians**, everywhere in the model and the rig. A continuous joint's speed is in
+  radians per second.
 - **Robot frame = the WPILib convention:** X forward, Y left, Z up, origin on the floor at the centre of the robot.
 - **glTF is Y-up.** The `.glb` must wrap the robot in one **root node** that turns the robot frame into glTF's: a
   rotation of −90° about X, quaternion `[-0.7071068, 0, 0, 0.7071068]` (x, y, z, w), and no translation. Every node
@@ -77,10 +82,57 @@ The key is called `cad_export` for historical reasons. Other exporters use it to
   may not. Prefer a right-handed joint frame that gives the same motion.
 - **Scale on link nodes.** Keep link nodes rigid (scale 1).
 
+### The embedded rig
+
+The rig is stored **inside the model**, so that a robot is one portable file that still opens in any glTF viewer. The
+rules:
+
+1. **Where.** The rig is the glTF JSON's top-level `extensions["REBELS_rig3d"]`. Its value is the rig file document
+   itself (section 3), exactly the object that a `<name>.rig.json` would hold, with its own `version`. The schema and
+   the rules of section 4 apply to it unchanged.
+2. **Listed as used, never as required.** `"REBELS_rig3d"` must be in `extensionsUsed` and must not be in
+   `extensionsRequired`, so that loaders that do not know it still show the model.
+3. **`.glb` and `.gltf` alike.** In a `.glb` it is in the JSON chunk; in a `.gltf`, in the JSON file.
+4. **Apps read the rig from the model.** Nothing beside the model is looked for. A model without an embedded rig loads,
+   but has no rig.
+5. **A rig file beside a model is a copy.** A `<name>.rig.json` kept beside a model that has a rig inside is a copy that
+   apps ignore.
+6. **Removing it** deletes the key, and drops `extensions` and `extensionsUsed` if that leaves them empty (glTF does not
+   allow an empty `extensionsUsed`). Other extensions and their entries are left alone.
+7. **GLB layout.** After the JSON chunk changes, it is padded with spaces (`0x20`) to a multiple of 4 bytes, the
+   header's total length is updated, and the BIN chunk's bytes stay as they were.
+
+The top of a glTF JSON with an embedded rig (the JSON chunk of a `.glb`, or a `.gltf` file):
+
+```jsonc
+{
+  "asset": { "version": "2.0" },
+  "extensionsUsed": ["REBELS_rig3d"], // and any other extensions the file uses; never in extensionsRequired
+  "extensions": {
+    "REBELS_rig3d": {
+      // the whole rig document of section 3
+      "version": 1,
+      "units": { "length": "m", "angle": "rad" },
+      "frame": "wpilib",
+      "root": "base",
+      "links": { "base": { "node": "base", "parent": null } },
+      "joints": {},
+    },
+  },
+  "scene": 0,
+  // scenes, nodes, meshes, buffers… as usual
+}
+```
+
+rig3d reads and writes it with `@2702rebels/rig3d/glb` (`extractRig`, `embedRig`, `embeddedRig`, `withEmbeddedRig`),
+`rigOf(gltf)` from `@2702rebels/rig3d/three` for a model loaded by three.js, and `loadRobot` from
+`@2702rebels/rig3d/loader`, which loads a model and the rig inside it.
+
 ## 3. The rig file
 
-UTF-8 JSON. The names of links, joints and elevators are `lower_snake_case`: they match `^[a-z][a-z0-9_]*$`. Node names
-(`links.*.node`) can be anything.
+The rig document, embedded in the model (section 2) or kept as `<name>.rig.json` while authoring. UTF-8 JSON. The names
+of links, joints and elevators are `lower_snake_case`: they match `^[a-z][a-z0-9_]*$`. Node names (`links.*.node`) can
+be anything.
 
 ### Top level
 
@@ -198,8 +250,9 @@ Plain joints are **not** clamped to their limits.
 
 ## 6. Checking an exporter
 
-1. **Schema.** Validate every rig file against [schema/rig.schema.json](./schema/rig.schema.json) (JSON Schema draft
-   2020-12). For example, with ajv-cli:
+1. **Schema.** Validate every rig against [schema/rig.schema.json](./schema/rig.schema.json) (JSON Schema draft
+   2020-12). For a rig inside a model, take it out first with `extractRig` from `@2702rebels/rig3d/glb`. For example,
+   with ajv-cli on a rig kept as a file:
 
    ```sh
    npx ajv-cli@5 validate --spec=draft2020 -s node_modules/@2702rebels/rig3d/schema/rig.schema.json -d MyRobot.rig.json
@@ -207,13 +260,18 @@ Plain joints are **not** clamped to their limits.
 
 2. **The rules of section 4.** `docProblems(doc)` from `@2702rebels/rig3d/format` returns an empty list for a file rig3d
    will pose, and otherwise one message per problem.
-3. **The model.** Load both files and create a rig. `createRig` throws on a bad rig file, and `rig.problems` lists any
-   link node it could not find. Then move each control and look:
+3. **The model.** Load the `.glb` with `loadRobot` from `@2702rebels/rig3d/loader`, which reads the rig embedded in it;
+   a missing rig (`doc` undefined) means the exporter did not embed it (section 2, "The embedded rig"). Then create a
+   rig. `createRig` throws on a bad rig file, and `rig.problems` lists any link node it could not find. Then move each
+   control and look:
 
    ```ts
+   import { loadRobot } from "@2702rebels/rig3d/loader";
    import { createRig } from "@2702rebels/rig3d/three";
 
-   const rig = createRig(gltf.scene, doc);
+   const { scene, doc } = await loadRobot("MyRobot.glb");
+   if (!doc) throw new Error("MyRobot.glb has no rig");
+   const rig = createRig(scene, doc);
    console.assert(rig.problems.length === 0, rig.problems.join("\n"));
    for (const c of rig.controls) console.log(c.kind, c.name, c.unit, c.min, c.max);
    ```
@@ -238,7 +296,7 @@ robot                ← root node: rotation [-0.7071068, 0, 0, 0.7071068]; extr
    └─ …meshes of base
 ```
 
-The rig file:
+The rig document (what goes in `extensions["REBELS_rig3d"]`):
 
 ```json
 {
