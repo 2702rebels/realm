@@ -127,7 +127,6 @@
           "description": "Swerve corner, for kind = swerve_module.",
           "enum": ["fl", "fr", "bl", "br"]
         },
-        "source": { "$ref": "#/$defs/source" },
         "display_name": { "type": "string" }
       },
       "allOf": [
@@ -153,35 +152,7 @@
           "minItems": 2,
           "uniqueItems": true
         },
-        "source": {
-          "description": "Maps onto the elevator's value (its total extension, meters).",
-          "$ref": "#/$defs/source"
-        },
         "display_name": { "type": "string" }
-      }
-    },
-    "source": {
-      "description": "Optional hint for consumers: where the value comes from and how to convert it. Hand-edited; preserved across re-exports. value = (invert ? -1 : 1) * to_si(raw, units) * scale + offset.",
-      "type": "object",
-      "required": ["key"],
-      "additionalProperties": false,
-      "properties": {
-        "key": {
-          "description": "Robot-state key, e.g. a NetworkTables topic like /Robot/Arm/angle.",
-          "type": "string",
-          "minLength": 1
-        },
-        "units": {
-          "description": "Units of the raw value. Defaults to the joint's SI unit (m or rad, rad/s on a continuous joint; m for an elevator).",
-          "enum": ["m", "mm", "cm", "in", "ft", "rad", "deg", "rot", "rad/s", "deg/s", "rpm", "rps"]
-        },
-        "scale": { "type": "number", "default": 1 },
-        "offset": {
-          "description": "Added after conversion, in SI units (m, rad, or rad/s on a continuous joint).",
-          "type": "number",
-          "default": 0
-        },
-        "invert": { "type": "boolean", "default": false }
       }
     }
   }

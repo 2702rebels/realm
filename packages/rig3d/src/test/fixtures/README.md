@@ -9,7 +9,7 @@ there instead of editing them here.
 | --------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | `samples/<name>/` (`single-joint`, `double-joint`, `arm-slide`, `elevator`) | `samples/<name>/robot/`                                               |
 | `samples/robot.rig.example.json`                                            | `samples/robot.rig.example.json`                                      |
-| `vectors/{elevator,resolve,source}.json`                                    | `tests/vectors/` (also run by `src/cad_export/kinematics.py`'s tests) |
+| `vectors/{elevator,resolve}.json`                                    | `tests/vectors/` (also run by `src/cad_export/kinematics.py`'s tests) |
 | `vectors/hidden-box.{glb,rig.json}`                                         | `tests/vectors/`                                                      |
 | `vectors/merged/*.glb`                                                      | `tests/vectors/merged/` (without the Draco and materials files)       |
 

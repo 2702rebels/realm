@@ -19,9 +19,9 @@ too:
 | `@2702rebels/rig3d/three`           | `createRig` (one robot in a scene), `rigOf` (the rig embedded in a loaded model), `createPoser`, `findNode`, `findRootNode`, `isLinkExtras` | `three` (peer)                                 |
 | `@2702rebels/rig3d/loader`          | `loadRobot`: one `.glb` and the rig embedded in it                                                                                          | `three` (peer; uses its `GLTFLoader`)          |
 | `@2702rebels/rig3d/glb`             | `extractRig`, `embedRig`: read and write the rig inside `.glb` bytes; `embeddedRig`, `withEmbeddedRig` for glTF JSON                        | nothing                                        |
-| `@2702rebels/rig3d/react`           | `useRig`, `useRigSources`: rigs in react-three-fiber scenes                                                                                 | `react`, `@react-three/fiber` (optional peers) |
-| `@2702rebels/rig3d/state`           | `createRigState`: a robot's controls, sources, smoothing and spin, without a renderer                                                       | nothing                                        |
-| `@2702rebels/rig3d/format`          | Rig file types, `docProblems`, `resolveJointValues`, `distributeElevator`, `elevatorRange`, `stageLimits`, `sourceToSI`, `spinAngle`        | nothing                                        |
+| `@2702rebels/rig3d/react`           | `useRig`: rigs in react-three-fiber scenes                                                                                                  | `react`, `@react-three/fiber` (optional peers) |
+| `@2702rebels/rig3d/state`           | `createRigState`: a robot's controls, smoothing and spin, without a renderer                                                                | nothing                                        |
+| `@2702rebels/rig3d/format`          | Rig file types, `docProblems`, `resolveJointValues`, `distributeElevator`, `elevatorRange`, `stageLimits`, `spinAngle`                      | nothing                                        |
 | `@2702rebels/rig3d/rig.schema.json` | The JSON Schema of the rig file                                                                                                             | nothing                                        |
 
 ```ts
@@ -36,20 +36,21 @@ scene.add(model);
 const rig = createRig(model, doc, { smoothing: 0.03 }); // throws for a rig file that cannot be posed
 if (rig.problems.length) console.warn(rig.problems.join("\n")); // e.g. a link node missing from the model
 
-rig.set("arm_pivot", 1.0); // a plain joint (rad, m; a continuous joint: rad/s) or an elevator (total extension, m)
-rig.setSource("/Robot/Elevator/height", 30); // a raw robot value, through the file's `source` mapping
+rig.set("arm_pivot", 1.0); // a plain joint, by name: rad, m, or rad/s for a continuous joint
+rig.set("elevator", 0.762); // an elevator, by name: its total extension, m
 
 // each frame:
 if (rig.update(dt)) renderer.render(scene, camera); // true when the pose changed
 ```
 
 **Controls** are what an app drives: every joint that is not fixed and not a stage of an elevator, and every elevator.
-`rig.controls` lists them with their unit, range (`min`/`max` from the file's limits, `null` for no end), source and
-label, which is enough to build sliders. `set(name, value)` takes either kind: joint and elevator names must be
-distinct, and a rig file where an elevator has a joint's name is refused (`docProblems`).
+`rig.controls` lists them with their unit, range (`min`/`max` from the file's limits, `null` for no end) and label,
+which is enough to build sliders. `set(name, value)` takes either kind: joint and elevator names must be distinct, and a
+rig file where an elevator has a joint's name is refused (`docProblems`).
 
-**Robot state.** `rig.sources()` lists the controls whose rig file has a `source`, by key: subscribe to those keys
-(NetworkTables topics with `@2702rebels/ntcore`, or rows of a log) and pass each raw value to `rig.setSource(key, raw)`.
+**Robot state.** The rig does not say which robot value drives a control. Bind your own inputs (NetworkTables topics
+with `@2702rebels/ntcore`, or rows of a log) to the control names, convert each value to SI, and call
+`rig.set(name, value)`.
 
 **Several robots.** A rig touches only the link nodes under its own root and keeps no shared state: create one per
 model. Copies of one model can share its geometry (`gltf.scene.clone()`); each gets its own rig.
@@ -87,33 +88,9 @@ function Robot({ doc, arm, lift }: { doc: RobotJoints; arm: number; lift: number
 - **One copy per robot.** `useGLTF` gives every caller the same cached scene, so `useRig` poses a copy of it (geometry
   and materials shared). Two `<Robot>`s of one model move independently. `clone: false` poses the given scene itself and
   puts it back at rest on unmount.
-- **`frameloop="demand"` works.** `set`, `setSource` and `reset` ask r3f for a frame, and so does every frame in which
-  something still moves (smoothing, a spinning joint). A robot at rest costs no frames.
+- **`frameloop="demand"` works.** `set` and `reset` ask r3f for a frame, and so does every frame in which something
+  still moves (smoothing, a spinning joint). A robot at rest costs no frames.
 - **Keep `doc` stable** (load it once, or `useMemo`): a new object makes a new rig.
-
-`useRigSources(rig, subscribe)` connects a rig's `source` keys to a data source. `subscribe(keys, onValue)` starts a
-subscription and returns its stop function; the hook feeds each number to `rig.setSource`. With `@2702rebels/ntcore`,
-whose client reports all values through one callback, route them by topic name:
-
-```ts
-const listeners = new Set<(key: string, raw: unknown) => void>();
-const client = new NT4Client("10.27.2.2", "dashboard", {
-  onDataReceived: (topic, value) => listeners.forEach((l) => l(topic.name, value)),
-});
-client.connect();
-
-const subscribeNT = (keys: ReadonlyArray<string>, onValue: (key: string, raw: unknown) => void) => {
-  const subscription = client.subscribe(keys, {});
-  listeners.add(onValue);
-  return () => {
-    listeners.delete(onValue);
-    client.unsubscribe(subscription);
-  };
-};
-
-// in a component:
-useRigSources(rig, subscribeNT);
-```
 
 **Loading one file with drei.** `rigOf(gltf)` returns the rig embedded in a model that `useGLTF` loaded, always the same
 object, so it can go to `useRig` as is. A model may have no rig, so pose it in a component that renders only when there

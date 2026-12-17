@@ -1,10 +1,10 @@
-/** useRig and useRigSources in r3f trees (@react-three/test-renderer: r3f's reconciler and frame loop, no WebGL). */
+/** useRig in r3f trees (@react-three/test-renderer: r3f's reconciler and frame loop, no WebGL). */
 import { useStore } from "@react-three/fiber";
 import ReactThreeTestRenderer from "@react-three/test-renderer";
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 
-import { useRig, useRigSources } from "./react";
+import { useRig } from "./react";
 import { exportFiles, loadGlb, readArrayBuffer, readJson, sampleDir } from "./test/support";
 import { findNode } from "./three";
 
@@ -20,8 +20,6 @@ async function elevatorSample() {
   const files = exportFiles(sampleDir("elevator"));
   const { scene } = await loadGlb(readArrayBuffer(files.glb));
   const doc = readJson(files.doc) as RobotJoints;
-  doc.joints.arm_pivot!.source = { key: "/Robot/Arm/angle", units: "deg" };
-  doc.elevators!.elevator!.source = { key: "/Robot/Elevator/height", units: "in" };
   return { doc, scene };
 }
 
@@ -190,62 +188,5 @@ describe("useRig", () => {
 
     await r.unmount();
     expect(height(carriageOf(scene, doc)) - rest).toBeCloseTo(0, 9);
-  });
-});
-
-describe("useRigSources", () => {
-  function Wired(props: {
-    doc: RobotJoints;
-    got: Captured;
-    scene: THREE.Object3D;
-    subscribe: Parameters<typeof useRigSources>[1];
-  }) {
-    const result = useRig(props.scene, props.doc);
-    useRigSources(result.rig, props.subscribe);
-    props.got.current = result;
-    return <primitive object={result.scene} />;
-  }
-
-  it("subscribes once to the rig's keys, feeds numbers to setSource, and stops on unmount", async () => {
-    const { doc, scene } = await elevatorSample();
-    const got: Captured = { current: null };
-    const calls: Array<ReadonlyArray<string>> = [];
-    let push: ((key: string, raw: unknown) => void) | null = null;
-    let stopped = 0;
-    const subscribe = (keys: ReadonlyArray<string>, onValue: (key: string, raw: unknown) => void) => {
-      calls.push(keys);
-      push = onValue;
-      return () => stopped++;
-    };
-    const r = await ReactThreeTestRenderer.create(
-      <Wired
-        doc={doc}
-        got={got}
-        scene={scene}
-        subscribe={subscribe}
-      />
-    );
-    expect(calls.at(-1)).toEqual(["/Robot/Arm/angle", "/Robot/Elevator/height"]);
-
-    push!("/Robot/Elevator/height", 12);
-    push!("/Robot/Arm/angle", "not a number");
-    push!("/Robot/Arm/angle", Number.NaN);
-    await r.advanceFrames(1, 1 / 60);
-    const { rig } = got.current!;
-    expect(rig.target("elevator")).toBeCloseTo(12 * IN, 12);
-    expect(rig.target("arm_pivot")).toBe(0);
-
-    // a new subscribe function on re-render does not resubscribe
-    await r.update(
-      <Wired
-        doc={doc}
-        got={got}
-        scene={scene}
-        subscribe={(k, v) => subscribe(k, v)}
-      />
-    );
-    const subscriptions = calls.length;
-    await r.unmount();
-    expect(stopped).toBe(subscriptions);
   });
 });

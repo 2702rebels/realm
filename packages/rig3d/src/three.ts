@@ -254,8 +254,8 @@ export function createPoser(root: THREE.Object3D, doc: RobotJoints): Poser {
  * names and extras a rig finds nodes by).
  *
  *   const rig = createRig(gltf.scene, doc, { smoothing: 0.03 });
- *   rig.set("arm_pivot", 1.0);                     // a plain joint or an elevator, SI
- *   rig.setSource("/Robot/Elevator/height", 30);   // a raw robot value, through the file's source mapping
+ *   rig.set("arm_pivot", 1.0);                     // a plain joint, by name, SI (rad)
+ *   rig.set("elevator", 0.762);                    // an elevator, by name: its total extension (m)
  *   // each frame:
  *   if (rig.update(dt)) render();                  // true when the pose changed
  */

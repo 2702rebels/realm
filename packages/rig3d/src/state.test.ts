@@ -6,13 +6,11 @@ import { exampleDoc } from "./test/support";
 
 import type { RobotJoints } from "./format";
 
-/** arm_pivot (revolute, -0.5 to 2 rad, source in degrees), slide (prismatic), spin (continuous), lift (elevator). */
+/** arm_pivot (revolute, -0.5 to 2 rad), slide (prismatic), spin (continuous), lift (elevator). */
 function doc(): RobotJoints {
   const d = makeDoc();
   d.joints.arm_pivot!.limit_min = -0.5;
   d.joints.arm_pivot!.limit_max = 2;
-  d.joints.arm_pivot!.source = { key: "/arm/angle", units: "deg" };
-  d.joints.slide!.source = { key: "/shared", units: "in" };
   d.links.roller = { joint: "spin", node: "roller", parent: "base" };
   d.joints.spin = {
     axis: [1, 0, 0],
@@ -43,7 +41,6 @@ function doc(): RobotJoints {
   d.elevators = {
     lift: {
       display_name: "Lift",
-      source: { invert: true, key: "/shared", units: "in" },
       stages: ["stage1", "stage2"],
       type: "continuous",
     },
@@ -129,21 +126,18 @@ describe("createRigState: setting values", () => {
     expect(() => createRigState(d)).toThrow(/elevator "arm_pivot" has the name of a joint/);
   });
 
-  it("maps raw robot values through each source, to every control with that key", () => {
-    const s = createRigState(doc());
-    expect(s.sources().map((b) => [b.key, b.control.kind, b.control.name])).toEqual([
-      ["/arm/angle", "joint", "arm_pivot"],
-      ["/shared", "joint", "slide"],
-      ["/shared", "elevator", "lift"],
-    ]);
-    expect(s.setSource("/arm/angle", 90)).toBe(1);
-    expect(s.setSource("/shared", -10)).toBe(2);
-    expect(s.setSource("/nobody", 1)).toBe(0);
-    expect(s.setSource("/arm/angle", Number.NaN)).toBe(0);
+  it("ignores a `source` left on a joint or an elevator by an older file: controls are set by name only", () => {
+    const d = doc() as unknown as { elevators: Record<string, object>; joints: Record<string, object> };
+    Object.assign(d.joints.arm_pivot!, { source: { key: "/arm/angle", units: "deg" } });
+    Object.assign(d.elevators.lift!, { source: { key: "/lift", units: "in" } });
+    const s = createRigState(d as unknown as RobotJoints);
+    expect(s.notes).toEqual([]);
+    expect(s.control("arm_pivot")).not.toHaveProperty("source");
+    expect(s.control("lift")).not.toHaveProperty("source");
+    expect(s).not.toHaveProperty("setSource");
+    expect(s.set("arm_pivot", 1.5)).toBe(true);
     s.update(0);
-    expect(s.values().arm_pivot).toBeCloseTo(Math.PI / 2, 12);
-    expect(s.values().slide).toBeCloseTo(-0.254, 12);
-    expect(s.target("lift")).toBeCloseTo(0.254, 12); // inverted
+    expect(s.values().arm_pivot).toBe(1.5); // radians, as given: nothing converts
   });
 });
 

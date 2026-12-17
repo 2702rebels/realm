@@ -55,6 +55,18 @@ describe("schema/rig.schema.json", () => {
     typed.joints!.azimuth_fl!.type = "prismatic";
     expect(schemaErrors(typed)).not.toEqual([]);
   });
+
+  it("refuses a `source` on a joint or an elevator (removed 2026-12-16), which docProblems lets pass", () => {
+    const source = { key: "/Robot/Arm/angle", units: "deg" };
+    const joint = structuredClone(formatExample()) as unknown as { joints: Record<string, object> };
+    Object.assign(joint.joints.arm_pivot!, { source });
+    expect(schemaErrors(joint)).not.toEqual([]);
+    expect(docProblems(joint)).toEqual([]);
+    const elevator = structuredClone(formatExample()) as unknown as { elevators: Record<string, object> };
+    Object.assign(elevator.elevators.elevator!, { source });
+    expect(schemaErrors(elevator)).not.toEqual([]);
+    expect(docProblems(elevator)).toEqual([]);
+  });
 });
 
 describe("FORMAT.md's example", () => {

@@ -3,10 +3,10 @@
 A robot for rig3d is one file, `<name>.glb`: a glTF 2.0 model with its rig embedded in it
 ([The embedded rig](#the-embedded-rig)). That file is what apps load.
 
-| Part      | What it is                                                                                                                                                |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The model | glTF 2.0 binary: the meshes, and a node tree with **one node per link** whose origin sits on its joint (section 2)                                        |
-| The rig   | A JSON document: links, joints, elevators, and optional robot-state mappings (section 3). JSON Schema: [schema/rig.schema.json](./schema/rig.schema.json) |
+| Part      | What it is                                                                                                                |
+| --------- | ------------------------------------------------------------------------------------------------------------------------- |
+| The model | glTF 2.0 binary: the meshes, and a node tree with **one node per link** whose origin sits on its joint (section 2)        |
+| The rig   | A JSON document: links, joints and elevators (section 3). JSON Schema: [schema/rig.schema.json](./schema/rig.schema.json) |
 
 The rig may also be kept as a file of its own, `<name>.rig.json`, while authoring: an exporter may write one for editing
 by hand or for its own tools. rig3d does not look for such a file. It must be embedded in the model before an app uses
@@ -171,7 +171,6 @@ Each joint moves exactly one link (`child`) relative to another (`parent`).
 | `limit_min`, `limit_max` | no          | The ends of the joint's travel measured from rest (m or rad; for a continuous joint its lowest and highest speed, rad/s), or `null` for no end. **Data only:** apps may use them for sliders; nothing clamps a value to them, except that elevators share out their value by the limits of their stages |
 | `kind`                   | no          | `"swerve_module"` on the steering joint of a swerve module. The joint must then be `revolute` and have a `corner`. Its angle is treated as wrapped: smoothing takes the short way round (179° to −179° is a 2° turn)                                                                                    |
 | `corner`                 | with `kind` | `fl`, `fr`, `bl` or `br`                                                                                                                                                                                                                                                                                |
-| `source`                 | no          | A robot-state mapping (below). Not allowed on an elevator's stage                                                                                                                                                                                                                                       |
 | `display_name`           | no          | A label for people                                                                                                                                                                                                                                                                                      |
 
 ### `elevators.<name>`
@@ -183,23 +182,7 @@ that is, how far the final stage has moved from rest, measured from whatever car
 | -------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `type`         | yes      | `cascade` or `continuous`: how the value is shared out (section 5)                                                                            |
 | `stages`       | yes      | Joint names, **stage 1 first**. Stage 1 rides on what carries the elevator, stage 2 rides on stage 1, and so on; the last one is the carriage |
-| `source`       | no       | A robot-state mapping for the elevator's value (m)                                                                                            |
 | `display_name` | no       | A label for people                                                                                                                            |
-
-### `source`
-
-A hint telling apps where a value comes from on the robot (for example a NetworkTables topic) and how to convert it to
-SI. Apps may ignore it and wire their own inputs.
-
-| Field    | Default                              | Value                                                                                  |
-| -------- | ------------------------------------ | -------------------------------------------------------------------------------------- |
-| `key`    | (required)                           | A robot-state key, e.g. `/Robot/Arm/angle`                                             |
-| `units`  | the joint's SI unit (an elevator: m) | The raw value's unit: `m mm cm in ft rad deg rot`, or the speeds `rad/s deg/s rpm rps` |
-| `scale`  | `1`                                  | Multiplier, after the unit conversion                                                  |
-| `invert` | `false`                              | Negate, after scaling                                                                  |
-| `offset` | `0`                                  | Added last, in SI (m, rad, or rad/s)                                                   |
-
-`value = (invert ? -1 : 1) × toSI(raw, units) × scale + offset`. Several controls may share a key.
 
 ## 4. Rules the schema cannot check
 
@@ -216,7 +199,7 @@ and so refuses to pose; a file that breaks an unchecked rule may load but move w
 | Every joint's `axis` has three numbers and is not zero                                                                                                | ✔ (posing reports a zero axis) |
 | `limit_min` < `limit_max` where both are numbers                                                                                                      |               –                |
 | An elevator has a known `type`, and at least 2 stages that are all joints                                                                             |               ✔                |
-| Every stage is a `prismatic` joint; stage _k_'s `parent` is stage *k*−1's `child`; no joint is a stage of two elevators; no stage has a `source`      |               –                |
+| Every stage is a `prismatic` joint; stage _k_'s `parent` is stage *k*−1's `child`; no joint is a stage of two elevators                               |               –                |
 | **Names are distinct across joints and elevators**: no elevator has the name of any joint (stages included). Apps set both by name, in one name space |               ✔                |
 | A link name may equal a joint or elevator name (a link is commonly named after its joint)                                                             |            allowed             |
 | Every `links.*.node` names a node of the `.glb` that meets section 2                                                                                  |    at load: `rig.problems`     |
@@ -225,8 +208,10 @@ and so refuses to pose; a file that breaks an unchecked rule may load but move w
 
 This is what rig3d does; another implementation must do the same to animate the files alike.
 
-1. **Inputs.** An app sets a value for each control, that is, each joint that is not fixed and not a stage of an
-   elevator, plus each elevator. Anything not set is 0 (rest).
+1. **Inputs.** An app sets a value for each control **by its name**, in SI units (section 1). The controls are each
+   joint that is not fixed and not a stage of an elevator, plus each elevator. Anything not set is 0 (rest). The rig
+   does not say where a value comes from on the robot, nor in which unit robot code reports it: the app binds its own
+   inputs to the control names, and converts degrees, inches or rpm to SI itself.
 2. **Elevators to stages.** Each elevator's value is shared out over its stages, using the stages' limits:
    - **cascade:** every stage is at _value ÷ number of stages_. That share is kept between the largest `limit_min` and
      the smallest `limit_max` that are set: the elevator stops when its first stage reaches a limit.
@@ -322,8 +307,7 @@ The rig document (what goes in `extensions["REBELS_rig3d"]`):
       "limit_min": null,
       "limit_max": null,
       "kind": "swerve_module",
-      "corner": "fl",
-      "source": { "key": "/Robot/Drive/FL/steerAngle", "units": "deg" }
+      "corner": "fl"
     },
     "elevator_stage1": {
       "type": "prismatic",
@@ -348,7 +332,6 @@ The rig document (what goes in `extensions["REBELS_rig3d"]`):
       "axis": [0, 1, 0],
       "limit_min": -0.5,
       "limit_max": 2.1,
-      "source": { "key": "/Robot/Arm/angle", "units": "deg" },
       "display_name": "Arm"
     },
     "intake_roller": {
@@ -357,15 +340,13 @@ The rig document (what goes in `extensions["REBELS_rig3d"]`):
       "child": "roller",
       "axis": [1, 0, 0],
       "limit_min": -600,
-      "limit_max": 600,
-      "source": { "key": "/Robot/Intake/speed", "units": "rpm" }
+      "limit_max": 600
     }
   },
   "elevators": {
     "elevator": {
       "type": "continuous",
       "stages": ["elevator_stage1", "elevator_carriage"],
-      "source": { "key": "/Robot/Elevator/height", "units": "in" },
       "display_name": "Elevator"
     }
   }
@@ -391,6 +372,10 @@ Not part of version 1 yet; recorded so that exporters can plan for them.
 - **`wrap_behavior` on joints:** say per joint whether its angle is wrapped (smooth along the shortest turn, e.g.
   `"shortest"`) or not (`"linear"`). It would replace today's rule that only `kind: "swerve_module"` joints are treated
   as wrapped, and would let any joint, such as a turret without hard stops, opt in.
+- **Robot-state mappings:** a way for the rig to say which robot value (for example a NetworkTables topic) drives a
+  control, and in which unit. An earlier draft had a `source` field on joints and elevators for this; it was removed on
+  2026-12-16, before the first release, to keep the format small. The schema no longer allows it. rig3d ignores one that
+  an older file still has.
 - **Four-bar linkages:** a section beside `elevators` that drives a closed loop of links from one input angle, with the
   link lengths as parameters. The `.glb`'s tree cannot hold a loop, so the exporter will also have to say where the loop
   is cut.

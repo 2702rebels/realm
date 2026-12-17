@@ -5,18 +5,15 @@ import {
   distributeElevator,
   elevatorRange,
   resolveJointValues,
-  sourceToSI,
   spinAngle,
   stageLimits,
   type ElevatorType,
   type RobotJoints,
-  type Source,
   type StageLimit,
 } from "./format";
 import { elevatorDoc, makeDoc as makeArmDoc } from "./test/docs";
 import elevatorVectors from "./test/fixtures/vectors/elevator.json";
 import resolveVectors from "./test/fixtures/vectors/resolve.json";
-import sourceVectors from "./test/fixtures/vectors/source.json";
 import { exampleDoc as readExampleDoc } from "./test/support";
 
 // cad-export's samples/robot.rig.example.json
@@ -37,12 +34,6 @@ describe("spinAngle", () => {
     expect(spinAngle(1, Number.NaN, 0.1)).toBe(1);
     expect(spinAngle(1, Infinity, 0.1)).toBe(1);
   });
-});
-
-describe("sourceToSI (shared vectors)", () => {
-  for (const c of sourceVectors.cases) {
-    it(c.name, () => close(sourceToSI(c.raw, c.source as Source | null), c.expected, sourceVectors.tolerance));
-  }
 });
 
 describe("distributeElevator and elevatorRange (shared vectors)", () => {

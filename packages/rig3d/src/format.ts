@@ -3,8 +3,7 @@
  * before 2026-12-11), value resolution and structural checks (docProblems).
  *
  * Framework-free and dependency-free. It turns joint inputs and elevator inputs into
- * one SI value per joint (resolveJointValues) and maps a robot-state value
- * onto a joint or an elevator (sourceToSI). Applying those values to glTF
+ * one SI value per joint (resolveJointValues). Applying those values to glTF
  * nodes is a separate step (see docs/format.md).
  *
  * A continuous joint's value in the file and from robot code is a speed
@@ -18,16 +17,7 @@
 
 export type JointType = "revolute" | "prismatic" | "continuous" | "fixed";
 export type ElevatorType = "cascade" | "continuous";
-export type SourceUnits = "m" | "mm" | "cm" | "in" | "ft" | "rad" | "deg" | "rot" | "rad/s" | "deg/s" | "rpm" | "rps";
 export type Vec3 = [number, number, number];
-
-export interface Source {
-  key: string;
-  units?: SourceUnits;
-  scale?: number;
-  offset?: number;
-  invert?: boolean;
-}
 
 export interface Link {
   node: string;
@@ -50,8 +40,6 @@ export interface Joint {
   limit_max?: number | null;
   kind?: "swerve_module";
   corner?: "fl" | "fr" | "bl" | "br";
-  /** Not used for a joint that is a stage of an elevator: the elevator drives it. */
-  source?: Source;
   display_name?: string;
 }
 
@@ -64,8 +52,6 @@ export interface Elevator {
   type: ElevatorType;
   /** Joint names, stage 1 (the one that rides on what carries the elevator) first. */
   stages: Array<string>;
-  /** Maps a robot-state value onto the elevator's value (meters). */
-  source?: Source;
   display_name?: string;
 }
 
@@ -83,21 +69,6 @@ export interface RobotJoints {
 /** [limit_min, limit_max] of one stage joint, SI; null (or undefined) = no limit. */
 export type StageLimit = readonly [number | null | undefined, number | null | undefined];
 
-const TO_SI: Record<SourceUnits, number> = {
-  m: 1,
-  mm: 0.001,
-  cm: 0.01,
-  in: 0.0254,
-  ft: 0.3048,
-  rad: 1,
-  deg: Math.PI / 180,
-  rot: 2 * Math.PI,
-  "rad/s": 1,
-  "deg/s": Math.PI / 180,
-  rpm: (2 * Math.PI) / 60,
-  rps: 2 * Math.PI,
-};
-
 const TURN = 2 * Math.PI;
 
 /**
@@ -111,16 +82,6 @@ export function spinAngle(angle: number, speed: number, dt: number): number {
   if (!Number.isFinite(next)) return angle;
   const wrapped = next % TURN;
   return wrapped < 0 ? wrapped + TURN : wrapped;
-}
-
-/** Apply a source mapping: `(invert ? -1 : 1) * toSI(raw, units) * scale + offset`. */
-export function sourceToSI(raw: number, source?: Source | null): number {
-  if (!source) return raw;
-  let v = raw;
-  if (source.units) v *= TO_SI[source.units];
-  v *= source.scale ?? 1;
-  if (source.invert) v = -v;
-  return v + (source.offset ?? 0);
 }
 
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);

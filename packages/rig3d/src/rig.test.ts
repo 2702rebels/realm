@@ -54,12 +54,11 @@ describe("createRig on the elevator sample", () => {
     expect(worldPos(carriage).distanceTo(carriage0)).toBeCloseTo(0, 9);
   });
 
-  it("turns the arm through a source mapping", async () => {
+  it("turns the arm by its joint's name, in radians", async () => {
     const { doc, scene } = await loadSample("elevator");
-    doc.joints.arm_pivot!.source = { key: "/Robot/Arm/angle", units: "deg" };
     const rig = createRig(scene, doc);
     const target = rig.poser.targets.get("arm_pivot")!;
-    expect(rig.setSource("/Robot/Arm/angle", 90)).toBe(1);
+    expect(rig.set("arm_pivot", Math.PI / 2)).toBe(true);
     rig.update(0);
     expect(target.node.quaternion.angleTo(target.restQuaternion)).toBeCloseTo(Math.PI / 2, 6);
   });

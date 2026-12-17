@@ -41,7 +41,7 @@ export interface UseRigOptions extends RigStateOptions {
 export interface UseRigResult {
   /** The model to render (`<primitive object={scene} />`): the copy, or `scene` itself with `clone: false`. */
   scene: THREE.Object3D;
-  /** The rig of that model. Its `set`, `setSource` and `reset` also ask r3f for a frame. */
+  /** The rig of that model. Its `set` and `reset` also ask r3f for a frame. */
   rig: Rig;
 }
 
@@ -72,11 +72,6 @@ export function useRig(scene: THREE.Object3D, doc: RobotJoints, options: UseRigO
         if (ok) invalidate();
         return ok;
       },
-      setSource(key, raw) {
-        const n = inner.setSource(key, raw);
-        if (n > 0) invalidate();
-        return n;
-      },
     };
   }, [model, doc, smoothing, invalidate]);
 
@@ -96,29 +91,4 @@ export function useRig(scene: THREE.Object3D, doc: RobotJoints, options: UseRigO
   useEffect(() => (clone ? undefined : () => rig.reset()), [rig, clone]);
 
   return { rig, scene: model };
-}
-
-/**
- * Subscribe to a data source for the keys of a rig's `source` mappings, and feed what arrives to `rig.setSource`.
- *
- * `subscribe(keys, onValue)` starts a subscription for `keys` (each listed once), calls `onValue(key, raw)` for each
- * value that arrives, and returns a function that stops it. It runs again when the rig or its keys change. Values
- * that are not finite numbers are ignored.
- */
-export function useRigSources(
-  rig: Pick<Rig, "setSource" | "sources">,
-  subscribe: (keys: ReadonlyArray<string>, onValue: (key: string, raw: unknown) => void) => (() => void) | void
-): void {
-  const keys = useMemo(() => [...new Set(rig.sources().map((b) => b.key))], [rig]);
-  const latest = useRef(subscribe);
-  useEffect(() => {
-    latest.current = subscribe;
-  });
-  useEffect(() => {
-    if (keys.length === 0) return undefined;
-    const stop = latest.current(keys, (key, raw) => {
-      if (typeof raw === "number" && Number.isFinite(raw)) rig.setSource(key, raw);
-    });
-    return stop ?? undefined;
-  }, [rig, keys]);
 }

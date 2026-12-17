@@ -6,9 +6,9 @@
  *   distance (m) for a prismatic one, and a speed (rad/s) for a continuous one, which spins at that speed;
  * - an elevator: its value is its total extension (m), shared out over its stages by its type.
  *
- * The state keeps a target value per control (set by name, or from robot state through a `source` key), moves
- * toward the targets in `update(dt)` (at once, or smoothed), turns continuous joints by their speed, and gives one
- * value per joint, ready to pose (`values()`; a continuous joint's value there is its angle).
+ * The state keeps a target value per control (set by name), moves toward the targets in `update(dt)` (at once, or
+ * smoothed), turns continuous joints by their speed, and gives one value per joint, ready to pose (`values()`; a
+ * continuous joint's value there is its angle).
  *
  * Plain joints are not clamped to their limits (the format makes limits data only); `min` and `max` of a control are
  * there for an app that wants a slider or a clamp of its own.
@@ -20,9 +20,7 @@ import {
   elevatorRange,
   resolveJointValues,
   type RobotJoints,
-  sourceToSI,
   spinAngle,
-  type Source,
   stageLimits,
 } from "./format";
 
@@ -37,19 +35,11 @@ export interface Control {
   /** Lowest and highest value from the file's limits (an elevator: elevatorRange); null where there is no end. */
   min: number | null;
   max: number | null;
-  /** The file's robot-state mapping, if any. */
-  source?: Source;
   /** The file's label, if any. */
   displayName?: string;
   /** The joint (kind "joint") or the elevator (kind "elevator") in the rig file. */
   joint?: Joint;
   elevator?: Elevator;
-}
-
-/** A control that has a `source`, by the source's key. */
-export interface SourceBinding {
-  key: string;
-  control: Control;
 }
 
 export interface RigStateOptions {
@@ -78,13 +68,6 @@ export interface RigState {
    * extension. Returns false for a name that is no control or a value that is not a finite number (nothing changes).
    */
   set(name: string, value: number): boolean;
-  /**
-   * Set every control whose source has `key` from a raw robot value, through the source's mapping (units, scale,
-   * invert, offset). Returns how many controls took it.
-   */
-  setSource(key: string, raw: number): number;
-  /** The controls that have a source, one entry per control. */
-  sources(): ReadonlyArray<SourceBinding>;
   /** The target of a control, SI (0 until set); undefined for no such control. */
   target(name: string): number | undefined;
   /**
@@ -151,7 +134,6 @@ export function createRigState(doc: RobotJoints, options: RigStateOptions = {}):
       unit: joint.type === "prismatic" ? "m" : joint.type === "continuous" ? "rad/s" : "rad",
       min: typeof joint.limit_min === "number" ? joint.limit_min : null,
       max: typeof joint.limit_max === "number" ? joint.limit_max : null,
-      ...(joint.source ? { source: joint.source } : {}),
       ...(joint.display_name ? { displayName: joint.display_name } : {}),
       joint,
     });
@@ -164,14 +146,12 @@ export function createRigState(doc: RobotJoints, options: RigStateOptions = {}):
       unit: "m",
       min,
       max,
-      ...(elevator.source ? { source: elevator.source } : {}),
       ...(elevator.display_name ? { displayName: elevator.display_name } : {}),
       elevator,
     });
   }
 
   const byName = new Map(controls.map((c) => [c.name, c] as const));
-  const bindings: Array<SourceBinding> = controls.flatMap((c) => (c.source ? [{ control: c, key: c.source.key }] : []));
 
   const targets = new Map<string, number>();
   const current = new Map<string, number>();
@@ -195,14 +175,6 @@ export function createRigState(doc: RobotJoints, options: RigStateOptions = {}):
       angles.clear();
     },
     set,
-    setSource(key, raw) {
-      let n = 0;
-      for (const b of bindings) {
-        if (b.key === key && set(b.control.name, sourceToSI(raw, b.control.source))) n++;
-      }
-      return n;
-    },
-    sources: () => bindings,
     target: (name) => (byName.has(name) ? (targets.get(name) ?? 0) : undefined),
     update(dt) {
       const step = Number.isFinite(dt) && dt > 0 ? dt : 0;
