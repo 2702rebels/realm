@@ -1039,20 +1039,18 @@ export class StructDataTransformer implements DataTransformer {
         // special case for a top-level array: buffer contains consecutive fixed-size items
         const result: Array<Record<string, unknown>> = [];
         const itemSize = this.repo.getSize(type.name);
-        if (itemSize === 0) {
-          // number of items in an array of empty structs cannot be determined
-          return result;
+        if (buffer.byteLength === 0) return result;
+        // Reject the whole sample before decoding any prefix, as WPILib's StructBuffer does.
+        if (itemSize === 0 || buffer.byteLength % itemSize !== 0) {
+          throw error(`Invalid '${type.name}[]' payload of ${buffer.byteLength} bytes for element size ${itemSize}`);
         }
 
-        let byteOffset = 0;
-
-        while (byteOffset + itemSize <= buffer.byteLength) {
+        for (let byteOffset = 0; byteOffset < buffer.byteLength; byteOffset += itemSize) {
           result.push(
             this.repo.unpack(type.name, new DataView(buffer.buffer, buffer.byteOffset + byteOffset, itemSize), {
               useEnum: true,
             })
           );
-          byteOffset += itemSize;
         }
 
         return result;

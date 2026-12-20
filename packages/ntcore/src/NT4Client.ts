@@ -983,8 +983,13 @@ export class NT4Client {
    * @param topic topic name
    * @param type data type
    * @param properties properties
+   * @throws Error for server-reserved names starting with `$`
    */
   public publishTopic(topic: string, type: DataType | string, properties?: TopicProperties) {
+    if (topic.startsWith("$")) {
+      throw new Error(`Cannot publish '${topic}': names starting with '$' are reserved for the server`);
+    }
+
     let publishedTopic = this.publishedTopics.get(topic)?.topic;
     if (publishedTopic) {
       return publishedTopic;

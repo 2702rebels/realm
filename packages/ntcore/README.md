@@ -10,3 +10,8 @@ over incoming cached data. With `cached: false`, writes are sent only on the cur
 disconnect.
 
 Binary topics, including custom types, accept `ArrayBuffer` and typed views. A view sends only its own bytes.
+
+Topic names beginning with `$` are reserved for the server. Subscribe to them normally to receive metadata.
+`publishTopic` throws for these names, including while disconnected. A `$` later in a name is allowed. The client
+applies property updates with or without the optional `ack` flag. After an unannouncement the server may reuse the topic
+ID, and subsequent values follow the new announcement.

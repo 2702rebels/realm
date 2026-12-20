@@ -13,7 +13,28 @@ By default, 64-bit integer fields (including bit-fields and array elements) deco
 and exact decimal strings outside it. Both formats accept those strings on repacking. Use
 `new DataSink({ int64: "number" })` for numeric-only fields with possible precision loss. The same option is available
 on `StructRepository`, `ProtobufRepository` and their transformers. Protobuf objects include default values for ordinary
-fields, enum names as strings, and `Uint8Array` for bytes.
+fields, enum names as strings, and `Uint8Array` for bytes. Absent explicitly optional fields are omitted.
+
+### WPILib 2027
+
+The interfaces in `@2702rebels/wpidata/types/struct` follow the names in each schema. Those in
+`@2702rebels/wpidata/types/protobuf` use the JSON names from WPILib's generated descriptors. For example, `MatrixProto`
+has `numRows` and `numCols`, and both differential drive kinematics formats use `trackwidth`. The arm, elevator and
+simple motor feedforward types no longer include `dt`.
+
+Use `ChassisVelocitiesStruct` and `SwerveModuleVelocityStruct` for current swerve data. The latter has a `velocity`
+field. The older `SwerveModuleStateStruct` has a `speed` field. Old logs continue to decode according to their embedded
+schemas. The declarations also cover accelerations, trajectory samples, field definitions, colors, ControlWord and
+command scheduler messages.
+
+Matrix elements are preserved in wire order.
+[Current WPILib writers use row-major order](https://github.com/wpilibsuite/allwpilib/pull/9827). Some older C++
+recordings use column-major order. The payload has no layout marker, so the decoder never guesses or transposes the
+data.
+
+For a struct array, a complete record must contain a whole number of elements. The sink logs and skips a malformed
+sample and continues with the next record. A physically truncated log record still waits for the remaining bytes. WPILOG
+and NT4 timestamps are in microseconds.
 
 ## WPILib Data Log (`.wpilog`)
 

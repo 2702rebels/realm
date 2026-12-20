@@ -532,6 +532,32 @@ describe("timestamps", () => {
 });
 
 describe("structured data", () => {
+  it.each([false, true])(
+    "rejects an incomplete struct array without losing adjacent samples (schema first: %s)",
+    (schemasFirst) => {
+      const writer = new WpiLogWriter();
+      const schema = writer.start("/.schema/struct:Point", "structschema");
+      const points = writer.start("/points", "struct:Point[]");
+      if (schemasFirst) writer.appendString(schema, "int16 x", 1);
+      writer.appendRaw(points, Uint8Array.of(1, 0), 10);
+      writer.appendRaw(points, Uint8Array.of(2, 0, 3), 20);
+      writer.appendRaw(points, Uint8Array.of(4, 0, 5, 0), 30);
+      if (!schemasFirst) writer.appendString(schema, "int16 x", 40);
+
+      const { sink, logger } = createSink();
+      const result = loadWpiLog(writer.flush(), sink);
+      expect(values(sink.get("wpilog", "/points"))).toEqual([
+        [10, [{ x: 1 }]],
+        [30, [{ x: 4 }, { x: 5 }]],
+      ]);
+      expect(result.pending).toBe(0);
+      expect(result.unresolvedRecords).toBe(0);
+      expect(result.statistics.enqueueRejections).toBe(schemasFirst ? 1 : 0);
+      expect(logger).toHaveBeenCalledTimes(1);
+      expect(logger).toHaveBeenCalledWith(expect.stringContaining("/points"), expect.any(Error));
+    }
+  );
+
   it("reports unresolved records in a rotated log and resolves them with schemas from its own source", () => {
     const { sink } = createSink();
     const part = new WpiLogWriter();

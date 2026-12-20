@@ -7,6 +7,7 @@ import { NT4Client } from "./NT4Client";
 import { FakeWebSocket, flush, installFakes, lastSocket, liveSockets, uninstallFakes } from "./testing/FakeWebSocket";
 
 import type { NT4ClientOptions } from "./NT4Client";
+import type { PropertiesUpdateMessage } from "./NT4Spec";
 import type { Fakes } from "./testing/FakeWebSocket";
 
 const P41 = "v4.1.networktables.first.wpi.edu";
@@ -639,6 +640,28 @@ describe("subscriptions", () => {
 });
 
 describe("publishers", () => {
+  it("rejects server meta-topic publishers while allowing subscriptions and ordinary names containing $", async () => {
+    const { client, onDataReceived } = createClient();
+    expect(() => client.publishTopic("$clients", "msgpack")).toThrow(/reserved/i);
+    expect(client.isTopicPublished("$clients")).toBe(false);
+    client.subscribe(["$clients"], {});
+    const { data } = await connect(client);
+    expect(() => client.publishTopic("$pub$/drive", "msgpack")).toThrow(/reserved/i);
+    expect(client.isTopicPublished("$pub$/drive")).toBe(false);
+    client.publishTopic("/drive/$name", "string");
+    expect(data.sentText).toEqual([
+      { method: "subscribe", params: expect.objectContaining({ topics: ["$clients"] }) },
+      { method: "publish", params: expect.objectContaining({ name: "/drive/$name" }) },
+    ]);
+    data.serverText([announce("$clients", 0, "msgpack")]);
+    data.serverBinary([0, 100, 5, Uint8Array.of(0x90)]);
+    expect(onDataReceived).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "$clients" }),
+      Uint8Array.of(0x90),
+      100
+    );
+  });
+
   it("publish twice returns the same topic, sent on connect", async () => {
     const { client } = createClient();
     const t1 = client.publishTopic("/p", "double", { retained: true });
@@ -981,6 +1004,42 @@ describe("values", () => {
 });
 
 describe("text frames", () => {
+  it("routes a reused topic ID to the new announcement after unannounce", async () => {
+    const { client, onDataReceived, onTopicRemoved } = createClient();
+    const { data } = await connect(client);
+    data.serverText([announce("/old", 0)]);
+    data.serverBinary([0, 10, 1, 1.5]);
+    data.serverText([
+      { method: "unannounce", params: { name: "/old", id: 0 } },
+      announce("/new", 0, "string"),
+      announce("/old", 1, "int"),
+    ]);
+    data.serverBinary([0, 20, 4, "current"], [1, 21, 2, 42]);
+    expect(onTopicRemoved).toHaveBeenCalledTimes(1);
+    expect(onTopicRemoved).toHaveBeenCalledWith(expect.objectContaining({ name: "/old", uid: 0 }));
+    expect(onDataReceived.mock.calls.map(([topic, value]) => [topic.name, topic.type, value])).toEqual([
+      ["/old", "double", 1.5],
+      ["/new", "string", "current"],
+      ["/old", "int", 42],
+    ]);
+    expect(logError).not.toHaveBeenCalled();
+  });
+
+  it("merges property broadcasts without ack and acknowledgements of local changes", async () => {
+    const { client, onTopicUpdated } = createClient();
+    const { data } = await connect(client);
+    data.serverText([announce("/topic", 2)]);
+    const broadcast: PropertiesUpdateMessage = { name: "/topic", update: { unit: "rad" } };
+    data.serverText([{ method: "properties", params: broadcast }]);
+    client.setTopicProperties("/topic", { retained: true });
+    const reply: PropertiesUpdateMessage = { name: "/topic", update: { retained: true }, ack: true };
+    data.serverText([{ method: "properties", params: reply }]);
+    expect(onTopicUpdated).toHaveBeenCalledTimes(2);
+    expect(onTopicUpdated).toHaveBeenLastCalledWith(
+      expect.objectContaining({ properties: { unit: "rad", retained: true } })
+    );
+  });
+
   it("stops dispatching the old frame when a callback disconnects", async () => {
     const { client, onTopicAnnounced } = createClient();
     onTopicAnnounced.mockImplementationOnce(() => client.disconnect());

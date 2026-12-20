@@ -1,6 +1,8 @@
+/** Legacy dashboard Sendables. Links refer to the WPILib release that defines these topic names. */
+
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibj/src/main/java/edu/wpi/first/wpilibj/smartdashboard/SendableChooser.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibc/src/main/native/include/frc/smartdashboard/SendableChooser.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibj/src/main/java/edu/wpi/first/wpilibj/smartdashboard/SendableChooser.java
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibc/src/main/native/include/frc/smartdashboard/SendableChooser.h
  */
 export interface StringChooserSendable {
   readonly default: string;
@@ -10,32 +12,32 @@ export interface StringChooserSendable {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibj/src/main/java/edu/wpi/first/wpilibj/smartdashboard/Field2d.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibc/src/main/native/cpp/smartdashboard/Field2d.cpp
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibj/src/main/java/edu/wpi/first/wpilibj/smartdashboard/Field2d.java
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibc/src/main/native/cpp/smartdashboard/Field2d.cpp
  */
 export interface Field2dSendable {
   readonly Robot: readonly [number, number, number];
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibj/src/main/java/edu/wpi/first/wpilibj/AnalogGyro.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibc/src/main/native/cpp/AnalogGyro.cpp
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibj/src/main/java/edu/wpi/first/wpilibj/AnalogGyro.java
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibc/src/main/native/cpp/AnalogGyro.cpp
  */
 export interface GyroSendable {
   readonly Value: number;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibj/src/main/java/edu/wpi/first/wpilibj/AnalogAccelerometer.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibc/src/main/native/cpp/AnalogAccelerometer.cpp
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibj/src/main/java/edu/wpi/first/wpilibj/AnalogAccelerometer.java
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibc/src/main/native/cpp/AnalogAccelerometer.cpp
  */
 export interface AccelerometerSendable {
   readonly Value: number;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibj/src/main/java/edu/wpi/first/wpilibj/BuiltInAccelerometer.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibc/src/main/native/cpp/BuiltInAccelerometer.cpp
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibj/src/main/java/edu/wpi/first/wpilibj/BuiltInAccelerometer.java
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibc/src/main/native/cpp/BuiltInAccelerometer.cpp
  */
 export interface ThreeAxisAccelerometerSendable {
   readonly X: number;
@@ -44,48 +46,48 @@ export interface ThreeAxisAccelerometerSendable {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibj/src/main/java/edu/wpi/first/wpilibj/ADIS16448_IMU.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibc/src/main/native/cpp/ADIS16470_IMU.cpp
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibj/src/main/java/edu/wpi/first/wpilibj/ADIS16448_IMU.java
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibc/src/main/native/cpp/ADIS16470_IMU.cpp
  */
 export interface ADIS164xxIMUSendable {
   readonly "Yaw Angle": number;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibj/src/main/java/edu/wpi/first/wpilibj/AnalogInput.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibc/src/main/native/cpp/AnalogInput.cpp
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibj/src/main/java/edu/wpi/first/wpilibj/AnalogInput.java
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibc/src/main/native/cpp/AnalogInput.cpp
  */
 export interface AnalogInputSendable {
   readonly Value: number;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibj/src/main/java/edu/wpi/first/wpilibj/AnalogOutput.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibc/src/main/native/cpp/AnalogOutput.cpp
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibj/src/main/java/edu/wpi/first/wpilibj/AnalogOutput.java
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibc/src/main/native/cpp/AnalogOutput.cpp
  */
 export interface AnalogOutputSendable {
   readonly Value: number;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibj/src/main/java/edu/wpi/first/wpilibj/DigitalInput.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibc/src/main/native/cpp/DigitalInput.cpp
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibj/src/main/java/edu/wpi/first/wpilibj/DigitalInput.java
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibc/src/main/native/cpp/DigitalInput.cpp
  */
 export interface DigitalInputSendable {
   readonly Value: boolean;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibj/src/main/java/edu/wpi/first/wpilibj/DigitalOutput.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibc/src/main/native/cpp/DigitalOutput.cpp
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibj/src/main/java/edu/wpi/first/wpilibj/DigitalOutput.java
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibc/src/main/native/cpp/DigitalOutput.cpp
  */
 export interface DigitalOutputSendable {
   readonly Value: boolean;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibj/src/main/java/edu/wpi/first/wpilibj/Compressor.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibc/src/main/native/cpp/Compressor.cpp
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibj/src/main/java/edu/wpi/first/wpilibj/Compressor.java
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibc/src/main/native/cpp/Compressor.cpp
  */
 export interface CompressorSendable {
   readonly Enabled: boolean;
@@ -96,16 +98,16 @@ export interface CompressorSendable {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibj/src/main/java/edu/wpi/first/wpilibj/Counter.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibc/src/main/native/cpp/Counter.cpp
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibj/src/main/java/edu/wpi/first/wpilibj/Counter.java
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibc/src/main/native/cpp/Counter.cpp
  */
 export interface CounterSendable {
   readonly Value: number;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibj/src/main/java/edu/wpi/first/wpilibj/DutyCycleEncoder.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibc/src/main/native/cpp/DutyCycleEncoder.cpp
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibj/src/main/java/edu/wpi/first/wpilibj/DutyCycleEncoder.java
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibc/src/main/native/cpp/DutyCycleEncoder.cpp
  */
 export interface AbsoluteEncoderSendable {
   readonly Position: number;
@@ -113,8 +115,8 @@ export interface AbsoluteEncoderSendable {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibj/src/main/java/edu/wpi/first/wpilibj/Encoder.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibc/src/main/native/cpp/Encoder.cpp
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibj/src/main/java/edu/wpi/first/wpilibj/Encoder.java
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibc/src/main/native/cpp/Encoder.cpp
  */
 export interface EncoderSendable {
   readonly Speed: number;
@@ -123,8 +125,8 @@ export interface EncoderSendable {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibj/src/main/java/edu/wpi/first/wpilibj/PWM.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibc/src/main/native/cpp/PWM.cpp
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibj/src/main/java/edu/wpi/first/wpilibj/PWM.java
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibc/src/main/native/cpp/PWM.cpp
  */
 export interface PWMSendable {
   readonly Value: number;
@@ -133,8 +135,8 @@ export interface PWMSendable {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibj/src/main/java/edu/wpi/first/wpilibj/PowerDistribution.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibc/src/main/native/cpp/PowerDistribution.cpp
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibj/src/main/java/edu/wpi/first/wpilibj/PowerDistribution.java
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibc/src/main/native/cpp/PowerDistribution.cpp
  */
 export interface PowerDistributionSendable {
   readonly Chan0: number;
@@ -167,48 +169,48 @@ export interface PowerDistributionSendable {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibj/src/main/java/edu/wpi/first/wpilibj/Relay.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibc/src/main/native/cpp/Relay.cpp
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibj/src/main/java/edu/wpi/first/wpilibj/Relay.java
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibc/src/main/native/cpp/Relay.cpp
  */
 export interface RelaySendable {
   readonly Value: string;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibj/src/main/java/edu/wpi/first/wpilibj/Servo.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibc/src/main/native/cpp/Servo.cpp
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibj/src/main/java/edu/wpi/first/wpilibj/Servo.java
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibc/src/main/native/cpp/Servo.cpp
  */
 export interface ServoSendable {
   readonly Value: number;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibj/src/main/java/edu/wpi/first/wpilibj/Solenoid.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibc/src/main/native/cpp/Solenoid.cpp
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibj/src/main/java/edu/wpi/first/wpilibj/Solenoid.java
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibc/src/main/native/cpp/Solenoid.cpp
  */
 export interface SolenoidSendable {
   readonly Value: boolean;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibj/src/main/java/edu/wpi/first/wpilibj/DoubleSolenoid.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibc/src/main/native/cpp/DoubleSolenoid.cpp
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibj/src/main/java/edu/wpi/first/wpilibj/DoubleSolenoid.java
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibc/src/main/native/cpp/DoubleSolenoid.cpp
  */
 export interface DoubleSolenoidSendable {
   readonly Value: string;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibj/src/main/java/edu/wpi/first/wpilibj/Ultrasonic.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibc/src/main/native/cpp/Ultrasonic.cpp
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibj/src/main/java/edu/wpi/first/wpilibj/Ultrasonic.java
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibc/src/main/native/cpp/Ultrasonic.cpp
  */
 export interface UltrasonicSendable {
   readonly Value: number;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibj/src/main/java/edu/wpi/first/wpilibj/drive/DifferentialDrive.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibc/src/main/native/cpp/drive/DifferentialDrive.cpp
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibj/src/main/java/edu/wpi/first/wpilibj/drive/DifferentialDrive.java
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibc/src/main/native/cpp/drive/DifferentialDrive.cpp
  */
 export interface DifferentialDriveSendable {
   readonly "Left Motor Speed": number;
@@ -216,8 +218,8 @@ export interface DifferentialDriveSendable {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibj/src/main/java/edu/wpi/first/wpilibj/drive/MecanumDrive.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpilibc/src/main/native/cpp/drive/MecanumDrive.cpp
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibj/src/main/java/edu/wpi/first/wpilibj/drive/MecanumDrive.java
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpilibc/src/main/native/cpp/drive/MecanumDrive.cpp
  */
 export interface MecanumDriveSendable {
   readonly "Front Left Motor Speed": number;
@@ -227,8 +229,8 @@ export interface MecanumDriveSendable {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/controller/PIDController.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/cpp/controller/PIDController.cpp
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpimath/src/main/java/edu/wpi/first/math/controller/PIDController.java
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpimath/src/main/native/cpp/controller/PIDController.cpp
  */
 export interface PIDControllerSendable {
   readonly p: number;

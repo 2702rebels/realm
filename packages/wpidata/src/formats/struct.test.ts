@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { pack, StructDataTransformer, StructRepository, unpack } from "./struct";
 
+import type { ControlWordStruct } from "../types/struct";
 import type { StructDescriptor } from "./struct";
 
 const encoder = new TextEncoder();
@@ -935,7 +936,14 @@ describe("WPILib 2027 ControlWord", () => {
   it("round trips all 56 hash bits alongside mode and flags", () => {
     const bytes = word(((1n << 56n) - 1n) | (2n << 56n) | (1n << 58n));
     const value = repository.unpack("ControlWord", bytes, { useEnum: true });
-    expect(value).toMatchObject({ opModeHash: "72057594037927935", robotMode: "teleoperated", enabled: true });
+    expect(value).toEqual({
+      opModeHash: "72057594037927935",
+      robotMode: "teleoperated",
+      enabled: true,
+      eStop: false,
+      fmsAttached: false,
+      dsAttached: false,
+    } satisfies ControlWordStruct);
     expect(repository.pack("ControlWord", value)).toEqual(bytes);
   });
 
@@ -1164,7 +1172,9 @@ describe("empty struct", () => {
   it("decodes a top-level array of empty structs as an empty array", () => {
     const transformer = new StructDataTransformer();
     transformer.schema("E", encode(""));
-    expect(transformer.deserialize(new Uint8Array(4), { name: "E", format: "struct", isArray: true })).toEqual([]);
+    const type = { name: "E", format: "struct", isArray: true } as const;
+    expect(transformer.deserialize(new Uint8Array(0), type)).toEqual([]);
+    expect(() => transformer.deserialize(new Uint8Array(4), type)).toThrow(/size/i);
     expect(transformer.serialize([{}, {}], { name: "E", format: "struct", isArray: true })).toEqual(new Uint8Array(0));
   });
 });
@@ -1432,10 +1442,12 @@ describe("StructDataTransformer", () => {
     ];
     const bytes = transformer.serialize(value, type);
     expect(bytes.byteLength).toBe(9);
-    // trailing partial item is ignored, views with a non-zero offset are honoured
+    // Only the length of the supplied view should count.
     const padded = new Uint8Array(12);
     padded.set(bytes, 1);
-    expect(transformer.deserialize(padded.subarray(1, 11), type)).toEqual(value);
+    expect(transformer.deserialize(padded.subarray(1, 10), type)).toEqual(value);
+    expect(() => transformer.deserialize(padded.subarray(1, 11), type)).toThrow(/size/i);
+    expect(() => transformer.deserialize(padded.subarray(1, 3), type)).toThrow(/size/i);
     expect(transformer.deserialize(new Uint8Array(0), type)).toEqual([]);
   });
 

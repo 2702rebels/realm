@@ -25,10 +25,10 @@ const error = (message: string) => {
 /**
  * Options to convert decoded messages into plain JSON objects.
  *
- * Every field is present as an own property, including fields that hold the default value
- * and are therefore not transmitted (proto3), so the objects survive `structuredClone`,
- * `JSON.stringify`, spread, etc. 64-bit integers use the repository's conversion mode. Enums use their
- * string names, bytes use `Uint8Array` and repeated fields use arrays. Absent message fields are `null`.
+ * Ordinary fields include defaults as own properties so values survive cloning and JSON serialization.
+ * Missing message fields are null. Explicitly optional and oneof members are omitted when absent.
+ * 64-bit integers use the repository's conversion mode. Enums use their string names, bytes use
+ * `Uint8Array` and repeated fields use arrays.
  */
 const conversionOptions: IConversionOptions = {
   longs: BigInt,
@@ -60,7 +60,7 @@ function normalizeIntegers(object: Record<string, unknown>) {
 /**
  * Unpacks protobuf serialized data into JSON object.
  *
- * Returns a plain object with every field present, see {@link conversionOptions}.
+ * Returns a plain object using descriptor JSON names and the defaults described in {@link conversionOptions}.
  *
  * @param name protobuf descriptor name
  * @param data serialized binary data
