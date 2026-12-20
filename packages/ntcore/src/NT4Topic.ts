@@ -32,7 +32,7 @@ export class NT4Topic {
     this.type = type;
     this.properties = properties ?? {};
     this.pubuid = pubuid;
-    this.typeCode = DataTypeCodes[type as DataType] ?? 5; // defaults to binary
+    this.typeCode = Object.hasOwn(DataTypeCodes, type) ? DataTypeCodes[type as DataType] : DataTypeCodes.raw;
   }
 
   /** Merges properties with this topic. */
@@ -44,11 +44,15 @@ export class NT4Topic {
         this.properties[key] = value;
       }
     });
+    if (this.properties.cached === false) {
+      this.retainedTimestamp = undefined;
+      this.retainedValue = undefined;
+    }
   }
 
   /** Updates retained value if the incoming timestamp is newer (greater-than or equal-to). */
   public updateRetainedValue(value: unknown, timestamp: number) {
-    if (this.retainedTimestamp == null || timestamp >= this.retainedTimestamp) {
+    if (this.properties.cached !== false && (this.retainedTimestamp == null || timestamp >= this.retainedTimestamp)) {
       this.retainedValue = value;
       this.retainedTimestamp = timestamp;
     }
@@ -80,8 +84,11 @@ export class NT4Topic {
         return typeof value === "number";
       case DataTypeCodes.int:
         return typeof value === "number" && Number.isInteger(value);
+      // JSON topics carry the serialized string (both have the same type code)
       case DataTypeCodes.string:
         return typeof value === "string";
+      case DataTypeCodes.raw:
+        return value instanceof ArrayBuffer || ArrayBuffer.isView(value);
 
       // arrays of primitives
       case DataTypeCodes["boolean[]"]:
@@ -94,11 +101,8 @@ export class NT4Topic {
       case DataTypeCodes["string[]"]:
         return Array.isArray(value) && value.every((v) => typeof v === "string");
 
-      case DataTypeCodes.json:
-        return value !== null && (typeof value === "object" || typeof value === "string");
-
       default:
-        return true;
+        return false;
     }
   }
 

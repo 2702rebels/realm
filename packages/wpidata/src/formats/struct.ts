@@ -1,6 +1,12 @@
-import { toDataView, toUint8Array } from "../utils";
+import { formatInt64, toDataView, toUint8Array } from "../utils";
 
-import type { DataChannel, DataTransformer, DataTypeImpl, StructuredTypeDescriptor } from "../abstractions";
+import type {
+  DataChannel,
+  DataTransformer,
+  DataTypeImpl,
+  StructuredDataOptions,
+  StructuredTypeDescriptor,
+} from "../abstractions";
 
 const error = (message: string) => {
   return new Error(message);
@@ -51,7 +57,13 @@ export type StructDescriptor = {
   fields: ReadonlyArray<StructFieldDescriptor>;
   /** Total packed size in bytes */
   size: number;
-  /** Missing dependencies */
+  /**
+   * Missing dependencies
+   *
+   * Present while the descriptor references struct types that are not resolved yet;
+   * the descriptor is resolved (and its size and field offsets are valid) once this
+   * field is removed.
+   */
   unresolved?: Set<string>;
 };
 
@@ -62,7 +74,7 @@ const utf8decoder = new TextDecoder("utf-8", {
 
 const utf8encoder = new TextEncoder();
 
-export type UnpackStructOptions = {
+export type UnpackStructOptions = StructuredDataOptions & {
   /**
    * Indicates that integer numeric values with enum specification should be converted
    * to the corresponding enum string value if possible.
@@ -93,12 +105,16 @@ export function unpack(
   }
 
   // descriptor exists but is not mapped yet due to unresolved dependencies
-  if (descriptor.size === 0) {
+  if (descriptor.unresolved != null) {
     throw error(`Failed to unpack struct data: '${name}' type definition has unresolved dependencies`);
   }
 
   const result: Record<string, unknown> = {};
-  unpackStruct(result, descriptor, toDataView(data), 0, options?.useEnum ? transformEnums : (_, v) => v);
+  const mode = options?.int64 ?? repository.options.int64;
+  unpackStruct(result, descriptor, toDataView(data), 0, (field, raw) => {
+    const value = typeof raw === "bigint" ? formatInt64(raw, mode) : raw;
+    return options?.useEnum ? transformEnums(field, value) : value;
+  });
   return result;
 }
 
@@ -117,7 +133,7 @@ export function pack(name: string, value: Record<string, unknown>, repository: S
   }
 
   // descriptor exists but is not mapped yet due to unresolved dependencies
-  if (descriptor.size === 0) {
+  if (descriptor.unresolved != null) {
     throw error(`Failed to pack struct data: '${name}' type definition has unresolved dependencies`);
   }
 
@@ -209,6 +225,7 @@ function unpackStruct(
             transformer(field, decodePrimitiveValue(field, view, byteOffset + field.offset + i * field.size))
           );
         }
+        sink[field.identifier] = result;
       }
     } else if (field.bitWidth != null) {
       sink[field.identifier] = transformer(field, decodeBitFieldValue(field, view, byteOffset + field.offset));
@@ -273,9 +290,13 @@ function packStruct(
           (transformer(field, value) ?? "") as string
         );
       } else {
-        // array of booleans or numeric values
+        // array of booleans or numeric values; missing elements are encoded as zeros
+        if (value != null && !Array.isArray(value) && !(ArrayBuffer.isView(value) && "length" in value)) {
+          throw error(`Failed to pack struct data: field '${field.identifier}' must be an array or typed array`);
+        }
+        const items = (value ?? []) as ArrayLike<unknown>;
         for (let i = 0; i < field.arraySize; ++i) {
-          encodePrimitiveValue(field, view, byteOffset + field.offset + i * field.size, transformer(field, value));
+          encodePrimitiveValue(field, view, byteOffset + field.offset + i * field.size, transformer(field, items[i]));
         }
       }
     } else if (field.bitWidth != null) {
@@ -351,10 +372,7 @@ function encodeStringValue(view: DataView, byteOffset: number, byteLength: numbe
 /**
  * Decodes a primitive field value.
  *
- * † Javascript limits integer types to 53-bit representation.
- * Decoding 64-bit integers may result in loss of precision as values
- * that do not fit within the safe integer limit will be represented by
- * floating-point numbers with double precision.
+ * Keep 64-bit integers exact until the configured conversion is applied.
  *
  * ‡ Decoding a character value only makes sense for reading fields that
  * consist of exactly one character, where UTF-8 is essentially ASCII.
@@ -375,7 +393,7 @@ function decodePrimitiveValue(field: StructFieldDescriptor, view: DataView, byte
     case "int32":
       return view.getInt32(byteOffset, true);
     case "int64":
-      return Number(view.getBigInt64(byteOffset, true)); // †
+      return view.getBigInt64(byteOffset, true);
     case "uint8":
       return view.getUint8(byteOffset);
     case "uint16":
@@ -383,7 +401,7 @@ function decodePrimitiveValue(field: StructFieldDescriptor, view: DataView, byte
     case "uint32":
       return view.getUint32(byteOffset, true);
     case "uint64":
-      return Number(view.getBigUint64(byteOffset, true)); // †
+      return view.getBigUint64(byteOffset, true);
     case "float":
       return view.getFloat32(byteOffset, true);
     case "double":
@@ -392,9 +410,23 @@ function decodePrimitiveValue(field: StructFieldDescriptor, view: DataView, byte
 }
 
 /**
+ * Converts a numeric value into a 64-bit integer representation.
+ *
+ * Non-integer values are truncated toward zero, non-finite values are converted to zero.
+ */
+function toBigInt(value: unknown) {
+  if (typeof value === "bigint") return value;
+  if (typeof value === "string" && /^[-+]?\d+$/.test(value)) return BigInt(value);
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? BigInt(Math.trunc(numeric)) : 0n;
+}
+
+/**
  * Encodes a primitive field value.
  */
 function encodePrimitiveValue(field: StructFieldDescriptor, view: DataView, byteOffset: number, value: unknown) {
+  if (field.type === "int64") return view.setBigInt64(byteOffset, toBigInt(value), true);
+  if (field.type === "uint64") return view.setBigUint64(byteOffset, toBigInt(value), true);
   // convert to numeric representation
   const v =
     value == null ? 0 : typeof value === "string" ? (value.length === 0 ? 0 : value.charCodeAt(0)) : Number(value);
@@ -415,9 +447,6 @@ function encodePrimitiveValue(field: StructFieldDescriptor, view: DataView, byte
     case "int32":
       view.setInt32(byteOffset, v, true);
       break;
-    case "int64":
-      view.setBigInt64(byteOffset, BigInt(v), true);
-      break;
     case "uint8":
       view.setUint8(byteOffset, v);
       break;
@@ -426,9 +455,6 @@ function encodePrimitiveValue(field: StructFieldDescriptor, view: DataView, byte
       break;
     case "uint32":
       view.setUint32(byteOffset, v, true);
-      break;
-    case "uint64":
-      view.setBigUint64(byteOffset, BigInt(v), true);
       break;
     case "float":
       view.setFloat32(byteOffset, v, true);
@@ -441,62 +467,46 @@ function encodePrimitiveValue(field: StructFieldDescriptor, view: DataView, byte
 
 /**
  * Decodes a bit-field integer value.
+ *
+ * Signed fields are sign-extended at the field width before conversion.
  */
 function decodeBitFieldValue(field: StructFieldDescriptor, view: DataView, byteOffset: number) {
   const width = field.bitWidth!;
   const shift = field.bitShift!;
 
   if (field.size === 8) {
-    if (width <= 32) {
-      // we can fit in 32-bit integer, use hi/lo 32-bit blocks to reconstruct the value
-      // 64-bit is stored in LE, so high bits are in the block at a higher address
-      const h32 = view.getUint32(byteOffset + 4, true);
-      const l32 = view.getUint32(byteOffset, true);
-
-      // example: width = 13, shift = 22
-      // ........ ........ ........ .....xxx | xxxxxxxx xx...... ........ ........
-      // +-------------- h32 --------------+   +-------------- l32 --------------+
-      // unsigned
-      // l32 >>> shift        = 00000000 00000000 000000xx xxxxxxxx
-      // h32 << (32 - shift)  = ........ ........ ...xxx00 00000000
-      // |                    = ........ ........ 000xxxxx xxxxxxxx
-      // & mask               = 00000000 00000000 000xxxxx xxxxxxxx
-      const v = (shift >= 32 ? h32 >>> (shift - 32) : (l32 >>> shift) | (h32 << (32 - shift))) & bitmask(width);
-      // booleans share 64-bit blocks with integer bit-fields (e.g. WPILib ControlWord)
-      return field.type === "int64" ? (v << (32 - width)) >> (32 - width) : field.type === "bool" ? v !== 0 : v;
-    } else {
-      // we have to resort to unsigned case only due to Javascript limitations
-      // that prevent us from performing bit manipulations on 64-bit integers
-      const data = view.getBigUint64(byteOffset, true);
-      return Number((data >> BigInt(shift)) & (2n ** BigInt(width) - 1n));
-    }
-  } else {
-    // read the block containing the field
-    const data =
-      field.size === 4
-        ? view.getUint32(byteOffset, true)
-        : field.size === 2
-          ? view.getUint16(byteOffset, true)
-          : view.getUint8(byteOffset);
-
-    // for unsigned (and boolean) we can just shift and mask
-    // note the use of `>>>` unsigned shift operator here
-    switch (field.type) {
-      case "bool":
-      case "uint8":
-      case "uint16":
-      case "uint32": {
-        const v = (data >>> shift) & bitmask(width);
-        return field.type === "bool" ? v !== 0 : v;
-      }
-    }
-
-    // signed integer situation, first shift left to clear high bits and set the sign bit,
-    // then shift right, which also clears low bits so masking is not necessary
-    // note the use of `<<` and `>>` shift operators here
-    // these are overloaded for 32-bit integers
-    return (data << (32 - shift - width)) >> (32 - width);
+    // 64-bit block is stored in LE; use 64-bit integer arithmetic to extract the field
+    const v = (view.getBigUint64(byteOffset, true) >> BigInt(shift)) & ((1n << BigInt(width)) - 1n);
+    // booleans share 64-bit blocks with integer bit-fields (e.g. WPILib ControlWord)
+    return field.type === "bool" ? v !== 0n : field.type === "int64" ? BigInt.asIntN(width, v) : v;
   }
+
+  // read the block containing the field
+  const data =
+    field.size === 4
+      ? view.getUint32(byteOffset, true)
+      : field.size === 2
+        ? view.getUint16(byteOffset, true)
+        : view.getUint8(byteOffset);
+
+  // for unsigned (and boolean) we can just shift and mask
+  // note the use of `>>>` unsigned shift operator here, the final `>>> 0`
+  // converts the signed 32-bit result of `&` back to unsigned
+  switch (field.type) {
+    case "bool":
+    case "uint8":
+    case "uint16":
+    case "uint32": {
+      const v = ((data >>> shift) & bitmask(width)) >>> 0;
+      return field.type === "bool" ? v !== 0 : v;
+    }
+  }
+
+  // signed integer situation, first shift left to clear high bits and set the sign bit,
+  // then shift right, which also clears low bits so masking is not necessary
+  // note the use of `<<` and `>>` shift operators here
+  // these are overloaded for 32-bit integers
+  return (data << (32 - shift - width)) >> (32 - width);
 }
 
 /**
@@ -507,31 +517,19 @@ function encodeBitFieldValue(field: StructFieldDescriptor, view: DataView, byteO
   const shift = field.bitShift!;
 
   // convert to numeric representation
-  const n = value == null ? 0 : Number(value);
   const overlay = (n: number, v: number, mask: number, shift: number) => (v & ~(mask << shift)) | ((n & mask) << shift);
 
   if (field.size === 8) {
-    if (width <= 32) {
-      // we can fit in 32-bit integer, use hi/lo 32-bit blocks to overlay the value
-      const mask = bitmask(width);
-      if (shift >= 32) {
-        view.setUint32(byteOffset + 4, overlay(n, view.getUint32(byteOffset + 4, true), mask, shift - 32), true);
-      } else if (shift + width <= 32) {
-        view.setUint32(byteOffset, overlay(n, view.getUint32(byteOffset, true), mask, shift), true);
-      } else {
-        // 64-bit is stored in LE, so high bits are in the block at a higher address
-        const h32 = view.getUint32(byteOffset + 4, true);
-        const l32 = view.getUint32(byteOffset, true);
-        const nm = n & mask;
-        view.setUint32(byteOffset + 4, (h32 & ~bitmask(shift + width - 32)) | (nm >>> (32 - shift)), true);
-        view.setUint32(byteOffset, overlay(nm, l32, bitmask(32 - shift), shift), true);
-      }
-    } else {
-      const data = view.getBigUint64(byteOffset, true);
-      const mask = 2n ** BigInt(width) - 1n;
-      view.setBigUint64(byteOffset, (data & ~(mask << BigInt(shift))) | ((BigInt(n) & mask) << BigInt(shift)), true);
-    }
+    // 64-bit block is stored in LE; use 64-bit integer arithmetic to overlay the value
+    const data = view.getBigUint64(byteOffset, true);
+    const mask = (1n << BigInt(width)) - 1n;
+    view.setBigUint64(
+      byteOffset,
+      (data & ~(mask << BigInt(shift))) | ((toBigInt(value) & mask) << BigInt(shift)),
+      true
+    );
   } else {
+    const n = value == null ? 0 : Number(value);
     const mask = bitmask(width);
     switch (field.size) {
       case 4:
@@ -592,7 +590,12 @@ const getFieldType = (type: string): StructFieldType => {
 
 /** Repository of struct descriptors. */
 export class StructRepository {
+  constructor(public readonly options: StructuredDataOptions = {}) {}
+
   private readonly unresolved: Array<StructDescriptor> = [];
+
+  /** Schema text of the descriptors in the repository. */
+  private readonly schemas = new Map<string, string>();
 
   /** Descriptors in the repository. */
   public readonly descriptors = new Map<string, StructDescriptor>();
@@ -668,7 +671,7 @@ export class StructRepository {
 
         // no more unresolved references, we can finalize this descriptor
         if (d.unresolved.size === 0) {
-          d.unresolved = undefined;
+          delete d.unresolved;
           d.size = StructRepository.computeFieldOffsets(d.fields);
           this.unresolved.splice(i, 1);
           resolved.push(d);
@@ -683,28 +686,56 @@ export class StructRepository {
   }
 
   /**
+   * Determines whether `dependency` is reachable from the struct named `name`
+   * through the chain of its unresolved dependencies.
+   */
+  private dependsOn(name: string, dependency: string) {
+    const visited = new Set<string>();
+    const pending = [name];
+    while (pending.length > 0) {
+      const current = pending.pop()!;
+      if (current === dependency) {
+        return true;
+      }
+
+      if (!visited.has(current)) {
+        visited.add(current);
+        const unresolved = this.descriptors.get(current)?.unresolved;
+        if (unresolved != null) {
+          pending.push(...unresolved);
+        }
+      }
+    }
+
+    return false;
+  }
+
+  /**
    * Determines whether type can be transformed, indicating that
-   * the parsed type descriptor is present.
+   * the parsed type descriptor is present and all its dependencies
+   * have been resolved.
    *
    * @param name struct type name
    */
   public canTransform(name: string) {
     const d = this.descriptors.get(name);
-    return d != null && d.size > 0;
+    return d != null && d.unresolved == null;
   }
 
   /**
    * Gets the struct type serialized size in bytes.
    *
+   * The size of a struct without fields is zero.
+   *
    * @param name struct type name
    */
   public getSize(name: string) {
-    const size = this.descriptors.get(name)?.size;
-    if (size == null || size == 0) {
+    const d = this.descriptors.get(name);
+    if (d == null || d.unresolved != null) {
       throw new Error(`Descriptor for type '${name}' does not exist or is not fully defined`);
     }
 
-    return size;
+    return d.size;
   }
 
   /**
@@ -736,9 +767,15 @@ export class StructRepository {
    * Parses struct schema and adds the resulting descriptor to the repository.
    *
    * The descriptor may not be fully processed if it references other structs that
-   * we have not seen yet. Such pending descriptors will be processed automatically,
-   * once corresponding structs have been added. This code checks for circular
-   * dependencies and will fail when one is detected.
+   * we have not seen yet or that are not fully processed themselves. Such pending
+   * descriptors will be processed automatically, once corresponding structs have been
+   * added, in any order. This code checks for circular dependencies and will fail when
+   * one is detected.
+   *
+   * Adding a schema with the same name and identical schema text as an existing one
+   * is a no-op that returns the existing descriptor. A different schema text replaces
+   * the existing descriptor, however structs that have already been resolved against
+   * the previous definition retain the previous nested layout; they are not re-resolved.
    *
    * @param name struct type name
    * @param data struct schema in UTF-8 encoded binary representation
@@ -754,6 +791,12 @@ export class StructRepository {
           ? `Failed to parse schema: ${exception.message}`
           : `Failed to parse schema: unknown error`
       );
+    }
+
+    // the same schema is typically published again after every reconnect
+    const existing = this.descriptors.get(name);
+    if (existing != null && this.schemas.get(name) === decoded) {
+      return existing;
     }
 
     const fields: Array<StructFieldDescriptor> = [];
@@ -798,16 +841,17 @@ export class StructRepository {
       };
 
       if (field.type === "ref") {
-        field.typeRef = this.descriptors.get(typeRaw);
-        if (field.typeRef == null) {
+        const typeRef = this.descriptors.get(typeRaw);
+        if (typeRaw === name || this.dependsOn(typeRaw, name)) {
+          // the referenced type (transitively) depends on this one
+          throw error(`Failed to parse schema: circular dependency detected between '${name}' and '${typeRaw}'`);
+        } else if (typeRef == null || typeRef.unresolved != null) {
+          // referenced type is not known yet or is known but has unresolved dependencies itself
           field.typeRef = typeRaw;
           unresolved.add(typeRaw);
-        } else if (field.typeRef.size === 0) {
-          throw error(
-            `Failed to parse schema: circular dependency detected between '${name}' and '${field.typeRef.name}'`
-          );
         } else {
-          field.size = field.typeRef.size;
+          field.typeRef = typeRef;
+          field.size = typeRef.size;
         }
       } else {
         field.size = fieldTypeByteSize[field.type];
@@ -887,19 +931,28 @@ export class StructRepository {
       fields.push(field);
     }
 
-    // if this descriptor has external dependencies that we have not observed yet,
+    // if this descriptor has external dependencies that are not resolved yet,
     // we cannot map its fields and its packed size is set to zero for now
-    const descriptor = {
+    const descriptor: StructDescriptor = {
       name,
       fields,
       size: unresolved.size > 0 ? 0 : StructRepository.computeFieldOffsets(fields),
       unresolved: unresolved.size > 0 ? unresolved : undefined,
     };
 
+    // drop the pending replaced definition, so that it does not resolve later
+    if (existing != null) {
+      const index = this.unresolved.indexOf(existing);
+      if (index >= 0) {
+        this.unresolved.splice(index, 1);
+      }
+    }
+
     this.descriptors.set(name, descriptor);
+    this.schemas.set(name, decoded);
 
     // if this descriptor is final, see if it resolves any unresolved ones
-    if (descriptor.size > 0) {
+    if (descriptor.unresolved == null) {
       this.resolve(descriptor);
     } else {
       this.unresolved.push(descriptor);
@@ -911,7 +964,19 @@ export class StructRepository {
 
 /** Implements {@link DataTransformer} interface for the `struct` serialization protocol. */
 export class StructDataTransformer implements DataTransformer {
-  private readonly repo = new StructRepository();
+  /** Schema entry name marker, e.g. `/.schema/struct:Pose2d` or `NT:/.schema/struct:Pose2d` in WPILOG. */
+  private static readonly schemaMarker = "/.schema/struct:";
+
+  private repo: StructRepository;
+
+  constructor(private readonly options: StructuredDataOptions = {}) {
+    this.repo = new StructRepository(options);
+  }
+
+  /** Forgets all schemas seen so far. */
+  public reset() {
+    this.repo = new StructRepository(this.options);
+  }
 
   public inspect(
     source: string,
@@ -919,12 +984,20 @@ export class StructDataTransformer implements DataTransformer {
     type: string,
     metadata?: string | Record<string, unknown>
   ): DataChannel | string | undefined {
-    if (name.startsWith("/.schema/struct:")) {
+    const marker = StructDataTransformer.schemaMarker;
+    if (name.startsWith(marker)) {
       if (type !== "structschema") {
         throw new Error(`Unexpected type '${type}' for struct schema entry`);
       }
 
-      return name.substring(16);
+      return name.substring(marker.length);
+    }
+
+    // schema entries may be prefixed, e.g. `NT:/.schema/struct:Pose2d` in WPILOG written by
+    // the NetworkTables capture, these are recognized by their type
+    const markerIndex = name.indexOf(marker);
+    if (markerIndex > 0 && type === "structschema") {
+      return name.substring(markerIndex + marker.length);
     }
 
     if (type.startsWith("struct:")) {
@@ -966,6 +1039,11 @@ export class StructDataTransformer implements DataTransformer {
         // special case for a top-level array: buffer contains consecutive fixed-size items
         const result: Array<Record<string, unknown>> = [];
         const itemSize = this.repo.getSize(type.name);
+        if (itemSize === 0) {
+          // number of items in an array of empty structs cannot be determined
+          return result;
+        }
+
         let byteOffset = 0;
 
         while (byteOffset + itemSize <= buffer.byteLength) {

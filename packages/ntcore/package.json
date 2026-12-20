@@ -13,6 +13,7 @@
     "src/**/*",
     "dist/**/*",
     "!src/**/*.test.ts",
+    "!src/testing/**",
     "!dist/**/*.test.*"
   ],
   "publishConfig": {
@@ -52,6 +53,7 @@
   "devDependencies": {
     "@2702rebels/eslint-config": "workspace:*",
     "@2702rebels/typescript-config": "workspace:*",
-    "@types/node": "26.6.2"
+    "@types/node": "26.6.2",
+    "vitest": "5.0.1"
   }
 }
