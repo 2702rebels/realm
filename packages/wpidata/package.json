@@ -1,7 +1,7 @@
 {
   "name": "@2702rebels/wpidata",
   "description": "Parsers and tools to simplify consumption of FRC WPILIB data sources - NetworkTables, WPILOG.",
-  "version": "1.0.3",
+  "version": "2.0.0",
   "license": "BSD-3-Clause",
   "type": "module",
   "exports": {
@@ -10,7 +10,7 @@
   "files": [
     "package.json",
     "README.md",
-    "src/**/*",
+    "src/**/*.ts",
     "dist/**/*",
     "!src/**/*.test.ts",
     "!dist/**/*.test.*"
