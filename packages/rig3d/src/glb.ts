@@ -1,7 +1,7 @@
 /**
  * `@2702rebels/rig3d/glb`: the rig embedded in a model file. A robot is one `.glb` with its rig inside, which still
- * opens in any glTF viewer (FORMAT.md, "The embedded rig"). Apps read the rig only from there: a rig kept as a
- * separate `<name>.rig.json` while authoring must be put into the model with embedRig before an app can use it.
+ * opens in any glTF viewer (FORMAT.md, "The embedded rig"). Apps read the rig only from there, and an exporter puts it
+ * there with embedRig.
  *
  *   const doc = extractRig(await file.arrayBuffer()); // the rig in a .glb, or undefined
  *   const bytes = embedRig(glb, doc);                 // a new .glb with the rig in it (null: without)

@@ -6,7 +6,7 @@
  *   if (doc) rig = createRig(scene, doc);
  *
  * The rig is read from the model only: nothing beside it is looked for, and a model without a rig gives an undefined
- * `doc`. A rig kept as a separate `<name>.rig.json` must first be put into the model (embedRig in ./glb).
+ * `doc`.
  *
  * A separate entry from ./three so that importing ./three never pulls in GLTFLoader. The rig is not checked here:
  * createRig throws for one that cannot be posed (docProblems).

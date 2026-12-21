@@ -8,10 +8,6 @@ A robot for rig3d is one file, `<name>.glb`: a glTF 2.0 model with its rig embed
 | The model | glTF 2.0 binary: the meshes, and a node tree with **one node per link** whose origin sits on its joint (section 2)        |
 | The rig   | A JSON document: links, joints and elevators (section 3). JSON Schema: [schema/rig.schema.json](./schema/rig.schema.json) |
 
-The rig may also be kept as a file of its own, `<name>.rig.json`, while authoring: an exporter may write one for editing
-by hand or for its own tools. rig3d does not look for such a file. It must be embedded in the model before an app uses
-the model; `embedRig` from `@2702rebels/rig3d/glb` does that.
-
 This document is the contract for anyone writing an exporter. A model that follows it loads and poses in every app that
 uses rig3d. cad-export (SolidWorks) is one such exporter; nothing here depends on it.
 
@@ -87,19 +83,16 @@ The key is called `cad_export` for historical reasons. Other exporters use it to
 The rig is stored **inside the model**, so that a robot is one portable file that still opens in any glTF viewer. The
 rules:
 
-1. **Where.** The rig is the glTF JSON's top-level `extensions["REBELS_rig3d"]`. Its value is the rig file document
-   itself (section 3), exactly the object that a `<name>.rig.json` would hold, with its own `version`. The schema and
-   the rules of section 4 apply to it unchanged.
+1. **Where.** The rig is the glTF JSON's top-level `extensions["REBELS_rig3d"]`. Its value is the rig document itself
+   (section 3), with its own `version`. The schema and the rules of section 4 apply to it.
 2. **Listed as used, never as required.** `"REBELS_rig3d"` must be in `extensionsUsed` and must not be in
    `extensionsRequired`, so that loaders that do not know it still show the model.
 3. **`.glb` and `.gltf` alike.** In a `.glb` it is in the JSON chunk; in a `.gltf`, in the JSON file.
 4. **Apps read the rig from the model.** Nothing beside the model is looked for. A model without an embedded rig loads,
    but has no rig.
-5. **A rig file beside a model is a copy.** A `<name>.rig.json` kept beside a model that has a rig inside is a copy that
-   apps ignore.
-6. **Removing it** deletes the key, and drops `extensions` and `extensionsUsed` if that leaves them empty (glTF does not
+5. **Removing it** deletes the key, and drops `extensions` and `extensionsUsed` if that leaves them empty (glTF does not
    allow an empty `extensionsUsed`). Other extensions and their entries are left alone.
-7. **GLB layout.** After the JSON chunk changes, it is padded with spaces (`0x20`) to a multiple of 4 bytes, the
+6. **GLB layout.** After the JSON chunk changes, it is padded with spaces (`0x20`) to a multiple of 4 bytes, the
    header's total length is updated, and the BIN chunk's bytes stay as they were.
 
 The top of a glTF JSON with an embedded rig (the JSON chunk of a `.glb`, or a `.gltf` file):
@@ -130,9 +123,8 @@ rig3d reads and writes it with `@2702rebels/rig3d/glb` (`extractRig`, `embedRig`
 
 ## 3. The rig file
 
-The rig document, embedded in the model (section 2) or kept as `<name>.rig.json` while authoring. UTF-8 JSON. The names
-of links, joints and elevators are `lower_snake_case`: they match `^[a-z][a-z0-9_]*$`. Node names (`links.*.node`) can
-be anything.
+The rig document, embedded in the model (section 2). UTF-8 JSON. The names of links, joints and elevators are
+`lower_snake_case`: they match `^[a-z][a-z0-9_]*$`. Node names (`links.*.node`) can be anything.
 
 ### Top level
 
@@ -236,11 +228,11 @@ Plain joints are **not** clamped to their limits.
 ## 6. Checking an exporter
 
 1. **Schema.** Validate every rig against [schema/rig.schema.json](./schema/rig.schema.json) (JSON Schema draft
-   2020-12). For a rig inside a model, take it out first with `extractRig` from `@2702rebels/rig3d/glb`. For example,
-   with ajv-cli on a rig kept as a file:
+   2020-12). Take the rig out of the model with `extractRig` from `@2702rebels/rig3d/glb`. For example, with ajv-cli on
+   a rig written out as JSON:
 
    ```sh
-   npx ajv-cli@5 validate --spec=draft2020 -s node_modules/@2702rebels/rig3d/schema/rig.schema.json -d MyRobot.rig.json
+   npx ajv-cli@5 validate --spec=draft2020 -s node_modules/@2702rebels/rig3d/schema/rig.schema.json -d rig.json
    ```
 
 2. **The rules of section 4.** `docProblems(doc)` from `@2702rebels/rig3d/format` returns an empty list for a file rig3d

@@ -16,8 +16,8 @@ NT4 client implementation, supports 4.1 protocol with RTT channel.
 
 ### `packages/rig3d` -- animates cad-export robot models
 
-Owns the rig file format of cad-export (`<name>.glb` + `<name>.rig.json`) and poses those models in three.js scenes,
-one rig per model, so several robots can share a scene.
+Owns the rig format of those models (the rig is embedded in each `.glb`) and poses them in three.js scenes, one rig per
+model, so several robots can share a scene.
 
 ### `packages/shared` -- shared code
 

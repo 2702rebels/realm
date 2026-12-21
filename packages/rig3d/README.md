@@ -1,9 +1,8 @@
 # 🤖 2702 Rebels — rig3d
 
 Animates articulated robot models in three.js scenes. A robot is one `<name>.glb` with its rig embedded in it (see
-[FORMAT.md, "The embedded rig"](./FORMAT.md#the-embedded-rig)), and that one file is what an app loads. A rig kept as a
-separate `<name>.rig.json` while authoring is not looked for: embed it first (`embedRig`, below). A rig is bound to one
-loaded model, so a scene can hold any number of robots.
+[FORMAT.md, "The embedded rig"](./FORMAT.md#the-embedded-rig)), and that one file is what an app loads. A rig is bound
+to one loaded model, so a scene can hold any number of robots.
 
 This package owns the **rig file format** (version 1). Our exporter, cad-export, writes it, and any other exporter can
 too:
@@ -126,14 +125,13 @@ function RiggedRobot({ loaded, doc }: { loaded: THREE.Object3D; doc: RobotJoints
 ## Embedding a rig in a model
 
 `@2702rebels/rig3d/glb` reads and writes the rig inside `.glb` bytes without parsing any meshes, in the browser or in
-Node. Neither checks the rig: use `docProblems` for that. This is how a rig kept as `<name>.rig.json` while authoring
-(for example, from cad-export's `--noembed`) gets into the model that apps load:
+Node. Neither checks the rig: use `docProblems` for that. This is how an exporter puts the rig it has built, `doc`, into
+the model that apps load:
 
 ```ts
 import { embedRig, extractRig } from "@2702rebels/rig3d/glb";
 
 const glb = fs.readFileSync("RattleSnake.glb");
-const doc = JSON.parse(fs.readFileSync("RattleSnake.rig.json", "utf8"));
 fs.writeFileSync("RattleSnake.glb", embedRig(glb, doc)); // embedRig(glb, null) takes it out again
 extractRig(fs.readFileSync("RattleSnake.glb")); // the rig, or undefined
 ```

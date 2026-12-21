@@ -1,7 +1,7 @@
 {
   "name": "@2702rebels/rig3d",
   "description": "The rig file format for articulated robot models (one .glb with its rig embedded), and posing them in three.js.",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "license": "BSD-3-Clause",
   "type": "module",
   "exports": {
