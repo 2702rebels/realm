@@ -1,4 +1,10 @@
-import type { DataChannelRecord, DataTypeImpl } from "./abstractions";
+import type { DataChannelRecord, DataTypeImpl, StructuredDataOptions } from "./abstractions";
+
+/** Preserve every bit while keeping ordinary telemetry numeric and JSON-compatible. */
+export function formatInt64(value: bigint, mode?: StructuredDataOptions["int64"]) {
+  const numeric = Number(value);
+  return mode === "number" || Number.isSafeInteger(numeric) ? numeric : value.toString();
+}
 
 /** Constructs the {@link DataView} from the buffer source. */
 export function toDataView(source: unknown) {
@@ -224,18 +230,31 @@ export function setValueByPath(
   value: unknown,
   insertOnly = false
 ) {
-  path.reduce((o, key, i) => {
-    if (i === path.length - 1) {
-      if (!insertOnly || o[key] === undefined) {
-        o[key] = value;
-      }
-    } else if (o[key] === undefined) {
-      o[key] = {};
+  let target = object;
+  for (const [i, key] of path.entries()) {
+    // Topic names are data. Never follow inherited properties or invoke an inherited setter.
+    const own = Object.hasOwn(target, key);
+    const current = own ? target[key] : undefined;
+    const leaf = i === path.length - 1;
+    if (
+      !leaf &&
+      current !== null &&
+      typeof current === "object" &&
+      !Array.isArray(current) &&
+      !ArrayBuffer.isView(current)
+    ) {
+      target = current as Record<string, unknown>;
+      continue;
     }
 
-    return o[key];
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  }, object as any);
+    // Arrays and binary views, like scalars, are replaced when a later write needs a subtree.
+    if (insertOnly && current !== undefined) break;
+    const child = {};
+    const next = leaf ? value : child;
+    if (own) target[key] = next;
+    else Object.defineProperty(target, key, { value: next, writable: true, enumerable: true, configurable: true });
+    target = child;
+  }
 
   return object;
 }

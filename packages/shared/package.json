@@ -1,7 +1,7 @@
 {
   "name": "@2702rebels/shared",
   "description": "Shared code, helpers, and types",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "BSD-3-Clause",
   "type": "module",
   "exports": {
@@ -36,12 +36,9 @@
     "lint:fix": "eslint --fix --ext .ts,.tsx src",
     "format": "prettier --write ."
   },
-  "dependencies": {
-    "@2702rebels/logger": "workspace:*"
-  },
   "devDependencies": {
     "@2702rebels/eslint-config": "workspace:*",
     "@2702rebels/typescript-config": "workspace:*",
-    "vitest": "5.0.1"
+    "vitest": "5.1.2"
   }
 }

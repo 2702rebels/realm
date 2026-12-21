@@ -1,7 +1,7 @@
 {
   "name": "@2702rebels/ntcore",
   "description": "Typescript implementation of NetworkTables protocol",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "license": "BSD-3-Clause",
   "type": "module",
   "exports": {
@@ -13,6 +13,7 @@
     "src/**/*",
     "dist/**/*",
     "!src/**/*.test.ts",
+    "!src/testing/**",
     "!dist/**/*.test.*"
   ],
   "publishConfig": {
@@ -52,6 +53,7 @@
   "devDependencies": {
     "@2702rebels/eslint-config": "workspace:*",
     "@2702rebels/typescript-config": "workspace:*",
-    "@types/node": "26.6.2"
+    "@types/node": "26.6.12",
+    "vitest": "5.1.2"
   }
 }

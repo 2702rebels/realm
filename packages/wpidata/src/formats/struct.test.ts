@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { pack, StructRepository, unpack } from "./struct";
+import { pack, StructDataTransformer, StructRepository, unpack } from "./struct";
 
+import type { ControlWordStruct } from "../types/struct";
 import type { StructDescriptor } from "./struct";
 
 const encoder = new TextEncoder();
@@ -586,11 +587,12 @@ describe("schema parser", () => {
   });
 
   it("parses nested type and resolves dependency", () => {
-    expect(() => {
-      repository.add("typeA", encode("typeB b"));
-      repository.add("typeB", encode("int32 a"));
-      return repository.descriptors.get("typeA");
-    }).not.toHaveProperty("unresolved");
+    // own repository: the shared one must keep `typeA` unresolved for the circular dependency tests below
+    const repo = new StructRepository();
+    repo.add("typeA", encode("typeB b"));
+    repo.add("typeB", encode("int32 a"));
+    expect(repo.descriptors.get("typeA")).not.toHaveProperty("unresolved");
+    expect(repo.descriptors.get("typeA")).toHaveProperty("size", 4);
   });
 
   it("throws on duplicate field name", () => {
@@ -827,14 +829,7 @@ describe("roundtrip", () => {
   it("negative bitfield16", () => expectEqualRoundtrip("test_bitfield16", { a: -1, b: -2, c: -3 }));
   it("negative bitfield32", () => expectEqualRoundtrip("test_bitfield32", { a: -1, b: -2, c: -3 }));
 
-  // negative 64-bit values that are wider than 32-bit are expected to be treated as unsigned
-  // due to Javascript bitwise operations limitations
-  it("negative bitfield64", () =>
-    expect(roundtrip("test_bitfield64", { a: -1, b: -2, c: -3 })).toEqual({
-      a: -1,
-      b: -2,
-      c: 281474976710653,
-    }));
+  it("negative bitfield64", () => expectEqualRoundtrip("test_bitfield64", { a: -1, b: -2, c: -3 }));
 
   it("bool bitfields in a 64-bit block", () =>
     expectEqualRoundtrip("test_bitfield64bool", { a: 123456789, b: true, c: false, d: 9 }));
@@ -938,6 +933,20 @@ describe("WPILib 2027 ControlWord", () => {
       }
     ));
 
+  it("round trips all 56 hash bits alongside mode and flags", () => {
+    const bytes = word(((1n << 56n) - 1n) | (2n << 56n) | (1n << 58n));
+    const value = repository.unpack("ControlWord", bytes, { useEnum: true });
+    expect(value).toEqual({
+      opModeHash: "72057594037927935",
+      robotMode: "teleoperated",
+      enabled: true,
+      eStop: false,
+      fmsAttached: false,
+      dsAttached: false,
+    } satisfies ControlWordStruct);
+    expect(repository.pack("ControlWord", value)).toEqual(bytes);
+  });
+
   it("decodes disabled autonomous mode with an op mode hash", () =>
     expect(unpack("ControlWord", word(42n | (1n << 56n) | (1n << 60n)), repository, { useEnum: true })).toEqual({
       opModeHash: 42,
@@ -947,4 +956,519 @@ describe("WPILib 2027 ControlWord", () => {
       fmsAttached: true,
       dsAttached: false,
     }));
+});
+
+/** Little-endian bytes of an unsigned integer `value` of `byteLength` bytes. */
+const le = (value: bigint, byteLength: number) => {
+  const bytes = new Uint8Array(byteLength);
+  for (let i = 0; i < byteLength; ++i) {
+    bytes[i] = Number((value >> BigInt(i * 8)) & 0xffn);
+  }
+  return bytes;
+};
+
+/** Reads `bytes` as a little-endian unsigned integer. */
+const fromLe = (bytes: Uint8Array) => bytes.reduceRight((acc, b) => (acc << 8n) | BigInt(b), 0n);
+
+/** Creates a repository with the specified schemas added in order. */
+const createRepository = (...schemas: Array<[name: string, schema: string]>) => {
+  const repository = new StructRepository();
+  for (const [name, schema] of schemas) {
+    repository.add(name, encode(schema));
+  }
+  return repository;
+};
+
+/** Returns all permutations of `items`. */
+const permutations = <T>(items: ReadonlyArray<T>): Array<Array<T>> =>
+  items.length <= 1
+    ? [[...items]]
+    : items.flatMap((item, i) =>
+        permutations([...items.slice(0, i), ...items.slice(i + 1)]).map((rest) => [item, ...rest])
+      );
+
+describe("arrays of primitives", () => {
+  it("packs typed arrays, including subarrays and BigInt elements", () => {
+    const repo = new StructRepository();
+    repo.add("T", encode("double a[2];int16 b[2];uint64 c[2]"));
+    const bytes = repo.pack("T", {
+      a: Float64Array.of(1, 2, 3).subarray(1),
+      b: Int16Array.of(-2, 20),
+      c: BigUint64Array.of(9n, 9007199254740993n),
+    });
+    expect(repo.unpack("T", bytes)).toEqual({ a: [2, 3], b: [-2, 20], c: [9, "9007199254740993"] });
+    expect(() => repo.pack("T", { a: new DataView(new ArrayBuffer(2)) })).toThrow(/array/i);
+  });
+
+  const repository = createRepository(
+    ["v", "double data[2]; int32 n"],
+    ["flags", "bool b[3]; uint8 tail"],
+    ["e", "enum{a=1,b=2} int8 e[3]"],
+    ["s", "char s[4]"]
+  );
+
+  it("unpacks an array of numbers", () => {
+    const view = new DataView(new ArrayBuffer(20));
+    view.setFloat64(0, 1.5, true);
+    view.setFloat64(8, 2.5, true);
+    view.setInt32(16, 7, true);
+    expect(unpack("v", view, repository)).toEqual({ data: [1.5, 2.5], n: 7 });
+  });
+
+  it("unpacks an array of booleans", () => {
+    expect(unpack("flags", new Uint8Array([1, 0, 1, 9]), repository)).toEqual({ b: [true, false, true], tail: 9 });
+  });
+
+  it("packs an array of numbers", () => {
+    const view = new DataView(pack("v", { data: [1.5, 2.5], n: 7 }, repository).buffer);
+    expect([view.getFloat64(0, true), view.getFloat64(8, true), view.getInt32(16, true)]).toEqual([1.5, 2.5, 7]);
+  });
+
+  it("packs a missing array as zeros", () => {
+    expect(unpack("v", pack("v", { n: 7 }, repository), repository)).toEqual({ data: [0, 0], n: 7 });
+  });
+
+  it("packs a short array with zeros for the missing elements", () => {
+    expect(unpack("v", pack("v", { data: [1.5] }, repository), repository)).toEqual({ data: [1.5, 0], n: 0 });
+  });
+
+  it("packs an array of booleans", () => {
+    expect(pack("flags", { b: [true, false, true], tail: 9 }, repository)).toEqual(new Uint8Array([1, 0, 1, 9]));
+  });
+
+  it("transforms enum names per element", () => {
+    expect(pack("e", { e: ["b", "a", 2] }, repository)).toEqual(new Uint8Array([2, 1, 2]));
+    expect(unpack("e", new Uint8Array([2, 1, 3]), repository, { useEnum: true })).toEqual({ e: ["b", "a", 3] });
+  });
+
+  it("packs a short string with zero padding", () => {
+    expect(pack("s", { s: "a" }, repository)).toEqual(new Uint8Array([0x61, 0, 0, 0]));
+  });
+
+  it("round trips WPILib-like matrix struct", () => {
+    const repo = createRepository(["Matrix__2_2", "double data[4]"], ["Holder", "Matrix__2_2 m[2]; bool ok"]);
+    const value = {
+      m: [{ data: [1, 2, 3, 4] }, { data: [-1, -2, -3, -4] }],
+      ok: true,
+    };
+    expect(unpack("Holder", pack("Holder", value, repo), repo)).toEqual(value);
+  });
+});
+
+describe("dependency resolution", () => {
+  it("resolves a struct whose nested type is known but not yet resolved", () => {
+    const repository = new StructRepository();
+    repository.add("Pose2d", encode("Translation2d translation;Rotation2d rotation"));
+    expect(() => repository.add("Rectangle2d", encode("Pose2d center;double xWidth;double yWidth"))).not.toThrow();
+    expect(repository.canTransform("Rectangle2d")).toBe(false);
+
+    repository.add("Translation2d", encode("double x;double y"));
+    repository.add("Rotation2d", encode("double value"));
+
+    expect(repository.canTransform("Pose2d")).toBe(true);
+    expect(repository.canTransform("Rectangle2d")).toBe(true);
+    expect(repository.getSize("Rectangle2d")).toBe(40);
+
+    const value = { center: { translation: { x: 1, y: 2 }, rotation: { value: 0.5 } }, xWidth: 3, yWidth: 4 };
+    expect(repository.unpack("Rectangle2d", repository.pack("Rectangle2d", value))).toEqual(value);
+  });
+
+  const chain: Array<[string, string]> = [
+    ["Top", "Mid m; double z"],
+    ["Mid", "Leaf l; int8 k"],
+    ["Leaf", "double x; double y"],
+  ];
+
+  for (const order of permutations(chain)) {
+    it(`resolves a three-level chain in order ${order.map(([name]) => name).join(", ")}`, () => {
+      const repository = createRepository(...order);
+      for (const [name] of chain) {
+        expect(repository.canTransform(name)).toBe(true);
+      }
+      expect(repository.getSize("Top")).toBe(25);
+      const value = { m: { l: { x: 1.5, y: -2.5 }, k: -3 }, z: 42 };
+      expect(repository.unpack("Top", repository.pack("Top", value))).toEqual(value);
+    });
+  }
+
+  const diamond: Array<[string, string]> = [
+    ["D", "B b; C c"],
+    ["B", "A a; int8 x"],
+    ["C", "int8 y; A a"],
+    ["A", "int16 v"],
+  ];
+
+  for (const order of permutations(diamond)) {
+    it(`resolves a diamond in order ${order.map(([name]) => name).join(", ")}`, () => {
+      const repository = createRepository(...order);
+      for (const [name] of diamond) {
+        expect(repository.canTransform(name)).toBe(true);
+      }
+      expect(repository.getSize("D")).toBe(6);
+      const value = { b: { a: { v: -7 }, x: 1 }, c: { y: 2, a: { v: 300 } } };
+      expect(repository.unpack("D", repository.pack("D", value))).toEqual(value);
+    });
+  }
+
+  it("does not resolve while a leaf is missing", () => {
+    const repository = createRepository(["Top", "Mid m; double z"], ["Mid", "Leaf l; int8 k"]);
+    expect(repository.canTransform("Top")).toBe(false);
+    expect(repository.canTransform("Mid")).toBe(false);
+    expect(() => repository.getSize("Top")).toThrow(`Descriptor for type 'Top' does not exist or is not fully defined`);
+    expect(() => repository.unpack("Top", new Uint8Array(25))).toThrow(
+      `Failed to unpack struct data: 'Top' type definition has unresolved dependencies`
+    );
+    expect(() => repository.pack("Top", {})).toThrow(
+      `Failed to pack struct data: 'Top' type definition has unresolved dependencies`
+    );
+  });
+
+  it("throws on a struct that references itself", () => {
+    const repository = new StructRepository();
+    expect(() => repository.add("S", encode("double x; S next"))).toThrow(
+      `Failed to parse schema: circular dependency detected between 'S' and 'S'`
+    );
+    expect(repository.descriptors.has("S")).toBe(false);
+  });
+
+  it("throws on a cycle closed through a type that was unknown when referenced", () => {
+    const repository = createRepository(["A", "B b"], ["B", "C c"]);
+    expect(() => repository.add("C", encode("int8 x; A a"))).toThrow(
+      `Failed to parse schema: circular dependency detected between 'C' and 'A'`
+    );
+    // the failed schema is not stored, a valid one still resolves the chain
+    expect(repository.descriptors.has("C")).toBe(false);
+    repository.add("C", encode("int8 x"));
+    expect(repository.canTransform("A")).toBe(true);
+  });
+});
+
+describe("empty struct", () => {
+  const repository = createRepository(["E", ""], ["Outer", "E e; int8 x"], ["Before", "Late l"], ["Late", ";"]);
+
+  it("can be transformed", () => {
+    expect(repository.canTransform("E")).toBe(true);
+    expect(repository.getSize("E")).toBe(0);
+  });
+
+  it("unpacks to an empty object", () => {
+    expect(repository.unpack("E", new Uint8Array(0))).toEqual({});
+  });
+
+  it("packs to an empty buffer", () => {
+    expect(repository.pack("E", {})).toEqual(new Uint8Array(0));
+  });
+
+  it("can be nested", () => {
+    expect(repository.getSize("Outer")).toBe(1);
+    expect(repository.unpack("Outer", new Uint8Array([5]))).toEqual({ e: {}, x: 5 });
+  });
+
+  it("resolves dependents when it arrives late", () => {
+    expect(repository.canTransform("Before")).toBe(true);
+    expect(repository.unpack("Before", new Uint8Array(0))).toEqual({ l: {} });
+  });
+
+  it("decodes a top-level array of empty structs as an empty array", () => {
+    const transformer = new StructDataTransformer();
+    transformer.schema("E", encode(""));
+    const type = { name: "E", format: "struct", isArray: true } as const;
+    expect(transformer.deserialize(new Uint8Array(0), type)).toEqual([]);
+    expect(() => transformer.deserialize(new Uint8Array(4), type)).toThrow(/size/i);
+    expect(transformer.serialize([{}, {}], { name: "E", format: "struct", isArray: true })).toEqual(new Uint8Array(0));
+  });
+});
+
+describe("re-adding a schema", () => {
+  it("returns the existing descriptor for identical schema text", () => {
+    const repository = new StructRepository();
+    const first = repository.add("P", encode("int8 a"));
+    expect(repository.add("P", encode("int8 a"))).toBe(first);
+    expect(repository.descriptors.get("P")).toBe(first);
+  });
+
+  it("returns the existing unresolved descriptor for identical schema text", () => {
+    const repository = new StructRepository();
+    const first = repository.add("P", encode("Q q"));
+    expect(repository.add("P", encode("Q q"))).toBe(first);
+    repository.add("Q", encode("int16 v"));
+    expect(first).not.toHaveProperty("unresolved");
+    expect(repository.canTransform("P")).toBe(true);
+  });
+
+  it("replaces the descriptor for different schema text", () => {
+    const repository = createRepository(["P", "int8 a"], ["Q", "P p"]);
+    repository.add("P", encode("int16 a; int16 b"));
+    expect(repository.getSize("P")).toBe(4);
+    // dependents that resolved against the old definition keep the old layout
+    expect(repository.getSize("Q")).toBe(1);
+  });
+
+  it("drops an unresolved definition that has been replaced", () => {
+    const repository = createRepository(["P", "M m"], ["Q", "P p"], ["P", "int8 a"]);
+    expect(repository.getSize("Q")).toBe(1);
+    repository.add("M", encode("int32 z"));
+    expect(repository.getSize("P")).toBe(1);
+    expect(repository.getSize("Q")).toBe(1);
+  });
+});
+
+describe("bit-fields", () => {
+  it("decodes a 64-bit unit field at shift 0 without the high word", () => {
+    const repository = createRepository(["t", "uint64 a:8;uint64 b:56"]);
+    expect(repository.unpack("t", le((1n << 30n) << 8n, 8))).toEqual({ a: 0, b: 1 << 30 });
+  });
+
+  it("decodes an unsigned 32-bit wide field as unsigned", () => {
+    const repository = createRepository(["t", "uint32 a:32"]);
+    expect(repository.unpack("t", le(0xffffffffn, 4))).toEqual({ a: 4294967295 });
+  });
+
+  it("decodes unsigned 32-bit wide fields in a 64-bit unit as unsigned", () => {
+    const repository = createRepository(["t", "uint64 x:32;uint64 y:32"]);
+    expect(repository.unpack("t", le(0xfffffffffffffffen, 8))).toEqual({ x: 4294967294, y: 4294967295 });
+  });
+
+  // systematic decode/encode at widths 1, 31, 32 and the full unit width, at the bottom and at the top of the unit
+  for (const unit of [8, 16, 32, 64]) {
+    for (const width of [...new Set([1, 31, 32, unit - 1, unit])].filter((_) => _ >= 1 && _ <= unit)) {
+      for (const signed of [false, true]) {
+        for (const position of ["bottom", "top"] as const) {
+          const type = `${signed ? "int" : "uint"}${unit}`;
+          const pad = unit - width;
+          if (pad === 0 && position === "top") {
+            continue;
+          }
+
+          const schema =
+            pad === 0
+              ? `${type} f:${width}`
+              : position === "bottom"
+                ? `${type} f:${width};${type} pad:${pad}`
+                : `${type} pad:${pad};${type} f:${width}`;
+          const shift = BigInt(position === "bottom" ? 0 : pad);
+          const fieldMask = ((1n << BigInt(width)) - 1n) << shift;
+          const topBit = 1n << (BigInt(width - 1) + shift);
+          const unitMask = (1n << BigInt(unit)) - 1n;
+
+          // expected decoded value for the field holding all ones / only the top bit
+          const fieldMax = (1n << BigInt(width)) - 1n;
+          const high = (signed ? -1n : 1n) << BigInt(width - 1);
+          const allOnes = signed ? -1 : width > 53 ? fieldMax.toString() : Number(fieldMax);
+          const onlyTop = width > 53 ? high.toString() : Number(high);
+
+          it(`${schema}: decodes all ones and the top bit`, () => {
+            const repository = createRepository(["t", schema]);
+            expect(repository.unpack("t", le(fieldMask, unit / 8))["f"]).toBe(allOnes);
+            expect(repository.unpack("t", le(topBit, unit / 8))["f"]).toBe(onlyTop);
+            // neighbour bits set do not leak into the field
+            expect(repository.unpack("t", le(unitMask & ~fieldMask, unit / 8))["f"]).toBe(0);
+          });
+
+          it(`${schema}: encodes all ones and the top bit`, () => {
+            const repository = createRepository(["t", schema]);
+            expect(fromLe(repository.pack("t", { f: allOnes, pad: 0 }))).toBe(fieldMask);
+            expect(fromLe(repository.pack("t", { f: onlyTop, pad: 0 }))).toBe(topBit);
+          });
+        }
+      }
+    }
+  }
+
+  it("decodes signed 64-bit fields wider than 32 bits", () => {
+    const repository = createRepository(["t", "int64 a:48;int64 b:16"]);
+    expect(repository.unpack("t", le((1n << 48n) - 3n, 8))).toEqual({ a: -3, b: 0 });
+  });
+
+  for (const [unit, schema, value, expected] of [
+    [1, "uint8 a:3;int8 b:2;uint8 c:3", { a: 7, b: -1, c: 7 }, 0b111_11_111n],
+    [1, "uint8 a:3;int8 b:2;uint8 c:3", { a: 0, b: -1, c: 0 }, 0b000_11_000n],
+    [1, "uint8 a:3;int8 b:2;uint8 c:3", { a: 0, b: 0b111, c: 0 }, 0b000_11_000n],
+    [2, "uint16 a:5;int16 b:6;uint16 c:5", { a: 0, b: -1, c: 0 }, 0b111111n << 5n],
+    [2, "uint16 a:5;int16 b:6;uint16 c:5", { a: 31, b: 0, c: 31 }, 0b11111_000000_11111n],
+    [4, "uint32 a:10;int32 b:12;uint32 c:10", { a: 0, b: -1, c: 0 }, 0xfffn << 10n],
+    [4, "uint32 a:10;int32 b:12;uint32 c:10", { a: 1023, b: 0, c: 1023 }, (1023n << 22n) | 1023n],
+    // `b` straddles the 32-bit boundary inside the 64-bit unit
+    [8, "uint64 a:20;uint64 b:24;uint64 c:20", { a: 0, b: 0xffffff, c: 0 }, 0xffffffn << 20n],
+    [
+      8,
+      "uint64 a:20;uint64 b:24;uint64 c:20",
+      { a: 0xfffff, b: 0xabcdef, c: 0xfffff },
+      0xfffffn | (0xabcdefn << 20n) | (0xfffffn << 44n),
+    ],
+    [8, "uint64 a:20;uint64 b:24;uint64 c:20", { a: 0, b: 0x1ffffff, c: 0 }, 0xffffffn << 20n],
+    [8, "uint64 a:20;int64 b:24;uint64 c:20", { a: 0, b: -1, c: 0 }, 0xffffffn << 20n],
+    [8, "uint64 a:4;int64 b:40;uint64 c:20", { a: 0, b: -2, c: 0 }, ((1n << 40n) - 2n) << 4n],
+  ] as Array<[number, string, Record<string, number>, bigint]>) {
+    it(`encodes ${schema} with ${JSON.stringify(value)} without touching neighbours`, () => {
+      const repository = createRepository(["t", schema]);
+      const bytes = repository.pack("t", value);
+      expect(bytes.byteLength).toBe(unit);
+      expect(fromLe(bytes)).toBe(expected);
+    });
+  }
+
+  it("truncates non-integer 64-bit bit-field values toward zero", () => {
+    const repository = createRepository(["t", "int64 a:40;int64 b:24"]);
+    expect(repository.unpack("t", repository.pack("t", { a: 1.9, b: -1.9 }))).toEqual({ a: 1, b: -1 });
+    expect(repository.unpack("t", repository.pack("t", { a: Number.NaN, b: Infinity }))).toEqual({ a: 0, b: 0 });
+  });
+});
+
+describe("64-bit integers", () => {
+  const repository = createRepository(["i", "int64 a"], ["u", "uint64 a"]);
+
+  it("round trips exact integers and supports explicit numeric conversion", () => {
+    const bytes = le(9007199254740993n, 8);
+    expect(repository.unpack("u", bytes)).toEqual({ a: "9007199254740993" });
+    expect(repository.unpack("u", bytes, { int64: "number" })).toEqual({ a: 9007199254740992 });
+    expect(repository.pack("u", { a: "9007199254740993" })).toEqual(bytes);
+    expect(repository.pack("i", { a: -9007199254740993n })).toEqual(le(-9007199254740993n, 8));
+    expect(repository.unpack("i", le(-9007199254740993n, 8))).toEqual({ a: "-9007199254740993" });
+  });
+
+  it("truncates non-integer values toward zero", () => {
+    expect(repository.unpack("i", repository.pack("i", { a: 1.5 }))).toEqual({ a: 1 });
+    expect(repository.unpack("i", repository.pack("i", { a: -1.7 }))).toEqual({ a: -1 });
+    expect(repository.unpack("u", repository.pack("u", { a: 2.9 }))).toEqual({ a: 2 });
+  });
+
+  it("encodes non-finite values as zero", () => {
+    expect(repository.unpack("i", repository.pack("i", { a: Number.NaN }))).toEqual({ a: 0 });
+    expect(repository.unpack("i", repository.pack("i", { a: -Infinity }))).toEqual({ a: 0 });
+    expect(repository.unpack("u", repository.pack("u", { a: Infinity }))).toEqual({ a: 0 });
+  });
+});
+
+describe("spec layout examples", () => {
+  it("bool a:1; bool b:1; int8 c:2 is one byte 0000ccba", () => {
+    const repository = createRepository(["t", "bool a:1; bool b:1; int8 c:2"]);
+    expect(repository.getSize("t")).toBe(1);
+    expect(repository.pack("t", { a: true, b: false, c: -1 })).toEqual(new Uint8Array([0b1101]));
+    expect(repository.unpack("t", new Uint8Array([0b1110]))).toEqual({ a: false, b: true, c: -1 });
+  });
+
+  it("bool a:1; bool b:1; int16 c:2 is three bytes 000000ba 000000cc 00000000", () => {
+    const repository = createRepository(["t", "bool a:1; bool b:1; int16 c:2"]);
+    expect(repository.getSize("t")).toBe(3);
+    expect(repository.pack("t", { a: true, b: true, c: 1 })).toEqual(new Uint8Array([0b11, 0b01, 0]));
+    expect(repository.unpack("t", new Uint8Array([0b10, 0b11, 0]))).toEqual({ a: false, b: true, c: -1 });
+  });
+
+  it("int16 a:4; uint16 b:5; bool c:1; int16 d:7 is four bytes bbbbaaaa 000000cb 0ddddddd 00000000", () => {
+    const repository = createRepository(["t", "int16 a:4; uint16 b:5; bool c:1; int16 d:7"]);
+    expect(repository.getSize("t")).toBe(4);
+    const value = { a: 5, b: 31, c: true, d: 63 };
+    expect(repository.pack("t", value)).toEqual(new Uint8Array([0xf5, 0x03, 0x3f, 0x00]));
+    expect(repository.unpack("t", new Uint8Array([0xf5, 0x03, 0x3f, 0x00]))).toEqual(value);
+  });
+
+  it("bool bit-field after a non bit-field starts a uint8 unit", () => {
+    const repository = createRepository(["t", "int32 x; bool a:1; int32 b:3"]);
+    expect(repository.getSize("t")).toBe(9);
+  });
+
+  it("parses enum on an integer bit-field", () => {
+    const repository = createRepository(["t", "enum {a=1, b=2} uint32 value : 2"]);
+    expect(repository.getSize("t")).toBe(4);
+    expect(repository.unpack("t", repository.pack("t", { value: "b" }), { useEnum: true })).toEqual({ value: "b" });
+  });
+
+  it("parses enum keyword with trailing comma and spaces", () => {
+    const repository = createRepository(["t", "enum { a = 1, b = 2, } int8 v"]);
+    expect(repository.unpack("t", new Uint8Array([2]), { useEnum: true })).toEqual({ v: "b" });
+  });
+
+  for (const [schema, message] of [
+    ["enum int8 val", "Failed to parse schema: invalid declaration 'enum int8 val'"],
+    ["enum{=2} int8 val", "Failed to parse schema: invalid declaration 'enum{=2} int8 val'"],
+    ["enum{a=1,b,c} int8 val", "Failed to parse schema: invalid declaration 'enum{a=1,b,c} int8 val'"],
+    ["enum{a=1} bool val", "Failed to parse schema: enum declaration in non-integer 'val' field declaration"],
+    ["enum{a=1} double val", "Failed to parse schema: enum declaration in non-integer 'val' field declaration"],
+    ["int32 val[2]:2", "Failed to parse schema: invalid declaration 'int32 val[2]:2'"],
+    ["double val:2", "Failed to parse schema: bit-field in non-integer/boolean 'val' field declaration"],
+    ["char val:2", "Failed to parse schema: bit-field in non-integer/boolean 'val' field declaration"],
+    ["bool val:3", "Failed to parse schema: invalid boolean bit-field width 'val' field declaration"],
+    ["int16 val:17", "Failed to parse schema: invalid integer bit-field width 'val' field declaration"],
+    ["uint64 val:65", "Failed to parse schema: invalid integer bit-field width 'val' field declaration"],
+  ] as const) {
+    it(`rejects '${schema}'`, () => {
+      expect(() => new StructRepository().add("t", encode(schema))).toThrow(message);
+    });
+  }
+});
+
+describe("StructDataTransformer", () => {
+  it("inspects schema entries with and without the NT: prefix", () => {
+    const transformer = new StructDataTransformer();
+    expect(transformer.inspect("nt", "/.schema/struct:Pose2d", "structschema")).toBe("Pose2d");
+    expect(transformer.inspect("wpilog", "NT:/.schema/struct:Pose2d", "structschema")).toBe("Pose2d");
+    expect(() => transformer.inspect("nt", "/.schema/struct:Pose2d", "raw")).toThrow(
+      `Unexpected type 'raw' for struct schema entry`
+    );
+  });
+
+  it("treats a struct-typed channel whose name contains the schema marker as a data channel", () => {
+    const transformer = new StructDataTransformer();
+    expect(transformer.inspect("wpilog", "NT:/.schema/struct:Pose2d", "struct:Pose2d")).toMatchObject({
+      id: "NT:/.schema/struct:Pose2d",
+      structuredType: { name: "Pose2d", format: "struct", isArray: false },
+    });
+    expect(transformer.inspect("wpilog", "NT:/.schema/struct:Pose2d", "raw")).toBeUndefined();
+  });
+
+  it("inspects data channels", () => {
+    const transformer = new StructDataTransformer();
+    expect(transformer.inspect("nt", "/pose", "struct:Pose2d[]", { a: 1 })).toEqual({
+      source: "nt",
+      id: "/pose",
+      dataType: "json",
+      publishedDataType: "struct:Pose2d[]",
+      transformer,
+      structuredType: { name: "Pose2d", format: "struct", isArray: true },
+      metadata: { a: 1 },
+    });
+    expect(transformer.inspect("nt", "/x", "double")).toBeUndefined();
+  });
+
+  it("deserializes and serializes top-level arrays", () => {
+    const transformer = new StructDataTransformer();
+    transformer.schema("P", encode("int16 x; enum{a=1,b=2} int8 e"));
+    const type = { name: "P", format: "struct", isArray: true } as const;
+    const value = [
+      { x: 1, e: "a" },
+      { x: -2, e: "b" },
+      { x: 3, e: 7 },
+    ];
+    const bytes = transformer.serialize(value, type);
+    expect(bytes.byteLength).toBe(9);
+    // Only the length of the supplied view should count.
+    const padded = new Uint8Array(12);
+    padded.set(bytes, 1);
+    expect(transformer.deserialize(padded.subarray(1, 10), type)).toEqual(value);
+    expect(() => transformer.deserialize(padded.subarray(1, 11), type)).toThrow(/size/i);
+    expect(() => transformer.deserialize(padded.subarray(1, 3), type)).toThrow(/size/i);
+    expect(transformer.deserialize(new Uint8Array(0), type)).toEqual([]);
+  });
+
+  it("returns undefined while the type cannot be transformed", () => {
+    const transformer = new StructDataTransformer();
+    expect(transformer.deserialize(new Uint8Array(4), { name: "P", format: "struct" })).toBeUndefined();
+    transformer.schema("P", encode("Q q"));
+    expect(transformer.canTransform("P")).toBe(false);
+    expect(transformer.deserialize(new Uint8Array(4), { name: "P", format: "struct" })).toBeUndefined();
+    expect(() => transformer.serialize({}, { name: "P", format: "struct" })).toThrow(
+      `Struct serialization is not supported for 'P'`
+    );
+  });
+
+  it("forgets schemas on reset", () => {
+    const transformer = new StructDataTransformer();
+    transformer.schema("P", encode("int8 a"));
+    expect(transformer.canTransform("P")).toBe(true);
+    transformer.reset();
+    expect(transformer.canTransform("P")).toBe(false);
+    transformer.schema("P", encode("int16 a"));
+    expect(transformer.deserialize(new Uint8Array([1, 1]), { name: "P", format: "struct" })).toEqual({ a: 257 });
+  });
 });

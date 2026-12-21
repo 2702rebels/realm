@@ -66,13 +66,13 @@
     "@2702rebels/typescript-config": "workspace:*",
     "@react-three/fiber": "9.8.2",
     "@react-three/test-renderer": "9.1.1",
-    "@types/node": "26.6.2",
+    "@types/node": "26.6.12",
     "@types/react": "19.3.3",
     "@types/three": "0.187.0",
     "ajv": "8.17.1",
     "react": "19.2.9",
     "react-dom": "19.2.9",
     "three": "0.187.0",
-    "vitest": "5.0.1"
+    "vitest": "5.1.2"
   }
 }

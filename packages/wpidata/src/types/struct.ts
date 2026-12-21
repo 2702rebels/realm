@@ -1,22 +1,22 @@
+/** WPILib 2027 packed values. Field names follow the struct schema exactly. */
+
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/struct/VectorStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/struct/VectorStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/linalg/struct/VectorStruct.java
  */
 export interface VectorStruct {
   readonly data: ReadonlyArray<number>;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/struct/MatrixStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/struct/MatrixStruct.h
+ * Elements are in wire order, row-major for WPILib 2027.
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/linalg/struct/MatrixStruct.java
  */
 export interface MatrixStruct {
   readonly data: ReadonlyArray<number>;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/geometry/struct/Translation2dStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/geometry/struct/Translation2dStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/geometry/struct/Translation2dStruct.java
  */
 export interface Translation2dStruct {
   readonly x: number;
@@ -24,8 +24,7 @@ export interface Translation2dStruct {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/geometry/struct/Translation3dStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/geometry/struct/Translation3dStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/geometry/struct/Translation3dStruct.java
  */
 export interface Translation3dStruct {
   readonly x: number;
@@ -34,8 +33,7 @@ export interface Translation3dStruct {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/geometry/struct/Twist2dStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/geometry/struct/Twist2dStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/geometry/struct/Twist2dStruct.java
  */
 export interface Twist2dStruct {
   readonly dx: number;
@@ -44,8 +42,7 @@ export interface Twist2dStruct {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/geometry/struct/Twist3dStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/geometry/struct/Twist3dStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/geometry/struct/Twist3dStruct.java
  */
 export interface Twist3dStruct {
   readonly dx: number;
@@ -57,8 +54,7 @@ export interface Twist3dStruct {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/geometry/struct/QauternionStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/geometry/struct/QuaternionStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/geometry/struct/QuaternionStruct.java
  */
 export interface QuaternionStruct {
   readonly w: number;
@@ -68,24 +64,21 @@ export interface QuaternionStruct {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/geometry/struct/Rotation2dStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/geometry/struct/Rotation2dStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/geometry/struct/Rotation2dStruct.java
  */
 export interface Rotation2dStruct {
   readonly value: number;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/geometry/struct/Rotation3dStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/geometry/struct/Rotation3dStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/geometry/struct/Rotation3dStruct.java
  */
 export interface Rotation3dStruct {
   readonly q: QuaternionStruct;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/geometry/struct/Transform2dStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/geometry/struct/Transform2dStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/geometry/struct/Transform2dStruct.java
  */
 export interface Transform2dStruct {
   readonly translation: Translation2dStruct;
@@ -93,8 +86,7 @@ export interface Transform2dStruct {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/geometry/struct/Transform3dStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/geometry/struct/Transform3dStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/geometry/struct/Transform3dStruct.java
  */
 export interface Transform3dStruct {
   readonly translation: Translation3dStruct;
@@ -102,8 +94,7 @@ export interface Transform3dStruct {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/geometry/struct/Pose2dStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/geometry/struct/Pose2dStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/geometry/struct/Pose2dStruct.java
  */
 export interface Pose2dStruct {
   readonly translation: Translation2dStruct;
@@ -111,8 +102,7 @@ export interface Pose2dStruct {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/geometry/struct/Pose3dStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/geometry/struct/Pose3dStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/geometry/struct/Pose3dStruct.java
  */
 export interface Pose3dStruct {
   readonly translation: Translation3dStruct;
@@ -120,8 +110,7 @@ export interface Pose3dStruct {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/geometry/struct/Ellipse2dStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/geometry/struct/Ellipse2dStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/shape/struct/Ellipse2dStruct.java
  */
 export interface Ellipse2dStruct {
   readonly center: Pose2dStruct;
@@ -130,8 +119,7 @@ export interface Ellipse2dStruct {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/geometry/struct/Rectangle2dStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/geometry/struct/Rectangle2dStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/shape/struct/Rectangle2dStruct.java
  */
 export interface Rectangle2dStruct {
   readonly center: Pose2dStruct;
@@ -140,31 +128,27 @@ export interface Rectangle2dStruct {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/controller/struct/ArmFeedforwardStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/controller/struct/ArmFeedforwardStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/controller/struct/ArmFeedforwardStruct.java
  */
 export interface ArmFeedforwardStruct {
   readonly ks: number;
   readonly kg: number;
   readonly kv: number;
   readonly ka: number;
-  readonly dt: number;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/controller/struct/DifferentialDriveFeedforwardStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/controller/struct/DifferentialDriveFeedforwardStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/controller/struct/DifferentialDriveFeedforwardStruct.java
  */
 export interface DifferentialDriveFeedforwardStruct {
-  readonly kVLinear: number;
-  readonly kALinear: number;
-  readonly kVAngular: number;
-  readonly kAAngular: number;
+  readonly kvLinear: number;
+  readonly kaLinear: number;
+  readonly kvAngular: number;
+  readonly kaAngular: number;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/controller/struct/DifferentialDriveWheelVoltagesStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/controller/struct/DifferentialDriveWheelVoltagesStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/controller/struct/DifferentialDriveWheelVoltagesStruct.java
  */
 export interface DifferentialDriveWheelVoltagesStruct {
   readonly left: number;
@@ -172,49 +156,51 @@ export interface DifferentialDriveWheelVoltagesStruct {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/controller/struct/ElevatorFeedforwardStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/controller/struct/ElevatorFeedforwardStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/controller/struct/ElevatorFeedforwardStruct.java
  */
 export interface ElevatorFeedforwardStruct {
   readonly ks: number;
   readonly kg: number;
   readonly kv: number;
   readonly ka: number;
-  readonly dt: number;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/controller/struct/SimpleMotorFeedforwardStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/controller/struct/SimpleMotorFeedforwardStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/controller/struct/SimpleMotorFeedforwardStruct.java
  */
 export interface SimpleMotorFeedforwardStruct {
   readonly ks: number;
   readonly kv: number;
   readonly ka: number;
-  readonly dt: number;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/kinematics/struct/ChassisSpeedsStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/kinematics/struct/ChassisSpeedsStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/kinematics/struct/ChassisVelocitiesStruct.java
  */
-export interface ChassisSpeedsStruct {
+export interface ChassisVelocitiesStruct {
   readonly vx: number;
   readonly vy: number;
   readonly omega: number;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/kinematics/struct/DifferentialDriveKinematicsStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/kinematics/struct/DifferentialDriveKinematicsStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/kinematics/struct/ChassisAccelerationsStruct.java
  */
-export interface DifferentialDriveKinematicsStruct {
-  readonly track_width: number;
+export interface ChassisAccelerationsStruct {
+  readonly ax: number;
+  readonly ay: number;
+  readonly alpha: number;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/kinematics/struct/DifferentialDriveWheelPositionsStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/kinematics/struct/DifferentialDriveWheelPositionsStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/kinematics/struct/DifferentialDriveKinematicsStruct.java
+ */
+export interface DifferentialDriveKinematicsStruct {
+  readonly trackwidth: number;
+}
+
+/**
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/kinematics/struct/DifferentialDriveWheelPositionsStruct.java
  */
 export interface DifferentialDriveWheelPositionsStruct {
   readonly left: number;
@@ -222,17 +208,23 @@ export interface DifferentialDriveWheelPositionsStruct {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/kinematics/struct/DifferentialDriveWheelSpeedsStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/kinematics/struct/DifferentialDriveWheelSpeedsStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/kinematics/struct/DifferentialDriveWheelVelocitiesStruct.java
  */
-export interface DifferentialDriveWheelSpeedsStruct {
+export interface DifferentialDriveWheelVelocitiesStruct {
   readonly left: number;
   readonly right: number;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/kinematics/struct/MecanumDriveKinematicsStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/kinematics/struct/MecanumDriveKinematicsStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/kinematics/struct/DifferentialDriveWheelAccelerationsStruct.java
+ */
+export interface DifferentialDriveWheelAccelerationsStruct {
+  readonly left: number;
+  readonly right: number;
+}
+
+/**
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/kinematics/struct/MecanumDriveKinematicsStruct.java
  */
 export interface MecanumDriveKinematicsStruct {
   readonly front_left: Translation2dStruct;
@@ -242,18 +234,7 @@ export interface MecanumDriveKinematicsStruct {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/kinematics/struct/MecanumDriveMotorVoltagesStruct.java
- */
-export interface MecanumDriveMotorVoltagesStruct {
-  readonly front_left: number;
-  readonly front_right: number;
-  readonly rear_left: number;
-  readonly rear_right: number;
-}
-
-/**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/kinematics/struct/MecanumDriveWheelPositionsStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/kinematics/struct/MecanumDriveWheelPositionsStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/kinematics/struct/MecanumDriveWheelPositionsStruct.java
  */
 export interface MecanumDriveWheelPositionsStruct {
   readonly front_left: number;
@@ -263,10 +244,9 @@ export interface MecanumDriveWheelPositionsStruct {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/kinematics/struct/MecanumDriveWheelSpeedsStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/kinematics/struct/MecanumDriveWheelSpeedsStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/kinematics/struct/MecanumDriveWheelVelocitiesStruct.java
  */
-export interface MecanumDriveWheelSpeedsStruct {
+export interface MecanumDriveWheelVelocitiesStruct {
   readonly front_left: number;
   readonly front_right: number;
   readonly rear_left: number;
@@ -274,16 +254,24 @@ export interface MecanumDriveWheelSpeedsStruct {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/kinematics/struct/SwerveDriveKinematicsStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/kinematics/struct/SwerveDriveKinematicsStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/kinematics/struct/MecanumDriveWheelAccelerationsStruct.java
+ */
+export interface MecanumDriveWheelAccelerationsStruct {
+  readonly front_left: number;
+  readonly front_right: number;
+  readonly rear_left: number;
+  readonly rear_right: number;
+}
+
+/**
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/kinematics/struct/SwerveDriveKinematicsStruct.java
  */
 export interface SwerveDriveKinematicsStruct {
   readonly modules: ReadonlyArray<Translation2dStruct>;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/kinematics/struct/SwerveModulePositionStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/kinematics/struct/SwerveModulePositionStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/kinematics/struct/SwerveModulePositionStruct.java
  */
 export interface SwerveModulePositionStruct {
   readonly distance: number;
@@ -291,17 +279,27 @@ export interface SwerveModulePositionStruct {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/kinematics/struct/SwerveModuleStateStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/kinematics/struct/SwerveModuleStateStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/kinematics/struct/SwerveModuleVelocityStruct.java
  */
-export interface SwerveModuleStateStruct {
-  readonly speed: number;
+export interface SwerveModuleVelocityStruct {
+  readonly velocity: number;
   readonly angle: Rotation2dStruct;
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/spline/struct/CubicHermiteSplineStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/spline/struct/CubicHermiteSplineStruct.h
+ * WPILib uses the plural wire name "SwerveModuleAccelerations" for this class.
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/kinematics/struct/SwerveModuleAccelerationStruct.java
+ */
+export interface SwerveModuleAccelerationStruct {
+  readonly acceleration: number;
+  readonly angle: Rotation2dStruct;
+}
+
+/** Name corresponding to the WPILib wire type. */
+export type SwerveModuleAccelerationsStruct = SwerveModuleAccelerationStruct;
+
+/**
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/spline/struct/CubicHermiteSplineStruct.java
  */
 export interface CubicHermiteSplineStruct {
   readonly xInitial: readonly [number, number];
@@ -311,8 +309,7 @@ export interface CubicHermiteSplineStruct {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/spline/struct/QuinticHermiteSplineStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/spline/struct/QuinticHermiteSplineStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/spline/struct/QuinticHermiteSplineStruct.java
  */
 export interface QuinticHermiteSplineStruct {
   readonly xInitial: readonly [number, number, number];
@@ -322,12 +319,133 @@ export interface QuinticHermiteSplineStruct {
 }
 
 /**
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/java/edu/wpi/first/math/system/struct/LinearSystemStruct.java
- * @see https://github.com/wpilibsuite/allwpilib/blob/main/wpimath/src/main/native/include/frc/system/struct/LinearSystemStruct.h
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/system/struct/LinearSystemStruct.java
  */
 export interface LinearSystemStruct {
   readonly a: MatrixStruct;
   readonly b: MatrixStruct;
   readonly c: MatrixStruct;
   readonly d: MatrixStruct;
+}
+
+/**
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/system/struct/DCMotorStruct.java
+ */
+export interface DCMotorStruct {
+  readonly nominal_voltage: number;
+  readonly stall_torque: number;
+  readonly stall_current: number;
+  readonly free_current: number;
+  readonly free_speed: number;
+}
+
+/**
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/trajectory/struct/HolonomicSampleStruct.java
+ */
+export interface HolonomicSampleStruct {
+  readonly time: number;
+  readonly pose: Pose2dStruct;
+  readonly velocity: ChassisVelocitiesStruct;
+  readonly acceleration: ChassisAccelerationsStruct;
+}
+
+/**
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/trajectory/struct/DifferentialSampleStruct.java
+ */
+export interface DifferentialSampleStruct {
+  readonly time: number;
+  readonly pose: Pose2dStruct;
+  readonly velocity: ChassisVelocitiesStruct;
+  readonly acceleration: ChassisAccelerationsStruct;
+  readonly leftVelocity: number;
+  readonly rightVelocity: number;
+}
+
+/**
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/trajectory/struct/TrapezoidProfileConstraintsStruct.java
+ */
+export interface TrapezoidProfileConstraintsStruct {
+  readonly maxVelocity: number;
+  readonly maxAcceleration: number;
+}
+
+/**
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/trajectory/struct/TrapezoidProfileStateStruct.java
+ */
+export interface TrapezoidProfileStateStruct {
+  readonly position: number;
+  readonly velocity: number;
+}
+
+/**
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpimath/src/main/java/org/wpilib/math/trajectory/struct/ExponentialProfileStateStruct.java
+ */
+export interface ExponentialProfileStateStruct {
+  readonly position: number;
+  readonly velocity: number;
+}
+
+/**
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/fields/src/main/java/org/wpilib/fields/struct/FieldIdStruct.java
+ */
+export interface FieldIdStruct {
+  readonly id: number;
+}
+
+/**
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/fields/src/main/java/org/wpilib/fields/struct/FieldTagStruct.java
+ */
+export interface FieldTagStruct {
+  readonly id: number;
+  readonly pose: Pose3dStruct;
+}
+
+/**
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpiutil/src/main/java/org/wpilib/util/ColorStruct.java
+ */
+export interface ColorStruct {
+  readonly red: number;
+  readonly green: number;
+  readonly blue: number;
+}
+
+/**
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/wpiutil/src/main/java/org/wpilib/util/struct/Color8BitStruct.java
+ */
+export interface Color8BitStruct {
+  readonly red: number;
+  readonly green: number;
+  readonly blue: number;
+}
+
+/**
+ * As decoded by DataSink. Large op-mode hashes outside the safe integer range use decimal strings.
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.0-beta/hal/src/main/java/org/wpilib/hardware/hal/struct/ControlWordStruct.java
+ */
+export interface ControlWordStruct {
+  readonly opModeHash: number | string;
+  readonly robotMode: "unknown" | "autonomous" | "teleoperated" | "utility";
+  readonly enabled: boolean;
+  readonly eStop: boolean;
+  readonly fmsAttached: boolean;
+  readonly dsAttached: boolean;
+}
+
+/**
+ * @deprecated WPILib 2026. New logs use ChassisVelocitiesStruct.
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpimath/src/main/java/edu/wpi/first/math/kinematics/struct/ChassisSpeedsStruct.java
+ */
+export interface ChassisSpeedsStruct {
+  readonly vx: number;
+  readonly vy: number;
+  readonly omega: number;
+}
+
+/**
+ * @deprecated WPILib 2026. The new SwerveModuleVelocityStruct has a velocity field.
+ * @see https://github.com/wpilibsuite/allwpilib/blob/v2026.2.1/wpimath/src/main/java/edu/wpi/first/math/kinematics/struct/SwerveModuleStateStruct.java
+ */
+export interface SwerveModuleStateStruct {
+  readonly speed: number;
+  readonly angle: Rotation2dStruct;
 }

@@ -243,7 +243,7 @@ export type PropertiesUpdateMessage = {
    * `True` if this message is in response to a `setproperties` message from the same client.
    * Otherwise absent.
    */
-  ack: boolean;
+  ack?: boolean;
 
   /**
    * **Properties to set**

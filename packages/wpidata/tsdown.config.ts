@@ -12,6 +12,11 @@ export default defineConfig({
     "./src/formats/msgpack.ts",
     "./src/formats/protobuf.ts",
     "./src/formats/struct.ts",
+    "./src/wpilog/format.ts",
+    "./src/wpilog/loader.ts",
+    "./src/wpilog/reader.ts",
+    "./src/wpilog/values.ts",
+    "./src/wpilog/writer.ts",
   ],
   format: ["esm", "cjs"],
   dts: {

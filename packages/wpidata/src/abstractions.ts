@@ -12,6 +12,12 @@ export type DataTypeImpl =
   | Array<Record<string, unknown>>
   | Uint8Array;
 
+/** Integer conversion for struct and protobuf fields, including nested messages and arrays. */
+export interface StructuredDataOptions {
+  /** "auto" (default) returns safe numbers and exact decimal strings otherwise. "number" allows rounding. */
+  readonly int64?: "auto" | "number";
+}
+
 export interface StructuredTypeDescriptor {
   /**
    * **Type name**
