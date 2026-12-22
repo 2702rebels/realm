@@ -44,12 +44,13 @@
   "scripts": {
     "clean": "rimraf .turbo && rimraf node_modules && rimraf dist",
     "build": "tsdown",
+    "prepack": "tsdown",
     "lint": "eslint --ext .ts src && tsc --noEmit -p .",
     "lint:fix": "eslint --fix --ext .ts src",
     "format": "prettier --write ."
   },
   "peerDependencies": {
-    "@react-three/fiber": ">=9.0.0",
+    "@react-three/fiber": ">=9.0.4",
     "react": ">=19.0.0",
     "three": ">=0.182.0"
   },
