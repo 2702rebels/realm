@@ -1,0 +1,73 @@
+{
+  "$schema": "../schema/rig.schema.json",
+  "version": 1,
+  "units": { "length": "m", "angle": "rad" },
+  "frame": "wpilib",
+  "root": "base",
+  "generator": {
+    "tool": "cad-export",
+    "tool_version": "0.1.0",
+    "cad_file": "example (hand-written sample)",
+    "cad_config": "Export"
+  },
+  "links": {
+    "base":              { "node": "base",              "parent": null },
+    "camera":            { "node": "camera",            "parent": "base",            "joint": "camera_fixed" },
+    "elevator_stage1":   { "node": "elevator_stage1",   "parent": "base",            "joint": "elevator_stage1" },
+    "elevator_stage2":   { "node": "elevator_stage2",   "parent": "elevator_stage1", "joint": "elevator_stage2" },
+    "elevator_carriage": { "node": "elevator_carriage", "parent": "elevator_stage2", "joint": "elevator_stage3" },
+    "arm":               { "node": "arm",               "parent": "elevator_carriage", "joint": "arm_pivot" },
+    "module_fl":         { "node": "module_fl",         "parent": "base",            "joint": "azimuth_fl" },
+    "module_fr":         { "node": "module_fr",         "parent": "base",            "joint": "azimuth_fr" },
+    "module_bl":         { "node": "module_bl",         "parent": "base",            "joint": "azimuth_bl" },
+    "module_br":         { "node": "module_br",         "parent": "base",            "joint": "azimuth_br" }
+  },
+  "joints": {
+    "camera_fixed": {
+      "type": "fixed", "parent": "base", "child": "camera", "axis": [0, 0, 1]
+    },
+    "elevator_stage1": {
+      "type": "prismatic", "parent": "base", "child": "elevator_stage1", "axis": [0, 0, 1],
+      "limit_min": 0, "limit_max": 0.5
+    },
+    "elevator_stage2": {
+      "type": "prismatic", "parent": "elevator_stage1", "child": "elevator_stage2", "axis": [0, 0, 1],
+      "limit_min": 0, "limit_max": 0.5
+    },
+    "elevator_stage3": {
+      "type": "prismatic", "parent": "elevator_stage2", "child": "elevator_carriage", "axis": [0, 0, 1],
+      "limit_min": 0, "limit_max": 0.45
+    },
+    "arm_pivot": {
+      "type": "revolute", "parent": "elevator_carriage", "child": "arm",
+      "axis": [0, 0, 1],
+      "limit_min": -0.5235987756, "limit_max": 2.0943951024
+    },
+    "azimuth_fl": {
+      "type": "revolute", "parent": "base", "child": "module_fl", "axis": [0, 0, 1],
+      "limit_min": null, "limit_max": null,
+      "kind": "swerve_module", "corner": "fl"
+    },
+    "azimuth_fr": {
+      "type": "revolute", "parent": "base", "child": "module_fr", "axis": [0, 0, 1],
+      "limit_min": null, "limit_max": null,
+      "kind": "swerve_module", "corner": "fr"
+    },
+    "azimuth_bl": {
+      "type": "revolute", "parent": "base", "child": "module_bl", "axis": [0, 0, 1],
+      "limit_min": null, "limit_max": null,
+      "kind": "swerve_module", "corner": "bl"
+    },
+    "azimuth_br": {
+      "type": "revolute", "parent": "base", "child": "module_br", "axis": [0, 0, 1],
+      "limit_min": null, "limit_max": null,
+      "kind": "swerve_module", "corner": "br"
+    }
+  },
+  "elevators": {
+    "elevator": {
+      "type": "continuous",
+      "stages": ["elevator_stage1", "elevator_stage2", "elevator_stage3"]
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "units": {
+    "length": "m",
+    "angle": "rad"
+  },
+  "frame": "wpilib",
+  "root": "base",
+  "generator": {
+    "tool": "cad-export",
+    "tool_version": "0.1.0",
+    "cad_file": "ArmSlide.SLDASM",
+    "cad_config": "Export",
+    "solidworks_version": "synthetic sample",
+    "exported_at": "2026-01-01T00:00:00Z",
+    "exporter_version": "0.1.0",
+    "cs_direction": "cs_to_model"
+  },
+  "links": {
+    "base": {
+      "node": "ArmSlide",
+      "parent": null
+    },
+    "arm_pivot": {
+      "node": "Arm",
+      "parent": "base",
+      "joint": "arm_pivot"
+    },
+    "arm_extend": {
+      "node": "Slide",
+      "parent": "arm_pivot",
+      "joint": "arm_extend"
+    }
+  },
+  "joints": {
+    "arm_pivot": {
+      "type": "revolute",
+      "parent": "base",
+      "child": "arm_pivot",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "limit_min": null,
+      "limit_max": null
+    },
+    "arm_extend": {
+      "type": "prismatic",
+      "parent": "arm_pivot",
+      "child": "arm_extend",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "limit_min": null,
+      "limit_max": null
+    }
+  },
+  "elevators": {}
+}

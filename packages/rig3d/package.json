@@ -1,0 +1,79 @@
+{
+  "name": "@2702rebels/rig3d",
+  "description": "The rig file format for articulated robot models (one .glb with its rig embedded), and posing them in three.js.",
+  "version": "0.1.0",
+  "license": "BSD-3-Clause",
+  "type": "module",
+  "exports": {
+    "./rig.schema.json": "./schema/rig.schema.json",
+    "./*": "./src/*.ts"
+  },
+  "files": [
+    "package.json",
+    "README.md",
+    "FORMAT.md",
+    "schema/*.json",
+    "src/**/*",
+    "dist/**/*",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx",
+    "!src/test/**",
+    "!dist/**/*.test.*"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      "./rig.schema.json": "./schema/rig.schema.json",
+      "./*": {
+        "import": {
+          "types": "./dist/*.d.mts",
+          "default": "./dist/*.mjs"
+        },
+        "require": {
+          "types": "./dist/*.d.cts",
+          "default": "./dist/*.cjs"
+        }
+      }
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/2702rebels/realm.git",
+    "directory": "packages/rig3d"
+  },
+  "scripts": {
+    "clean": "rimraf .turbo && rimraf node_modules && rimraf dist",
+    "build": "tsdown",
+    "prepack": "tsdown",
+    "lint": "eslint --ext .ts src && tsc --noEmit -p .",
+    "lint:fix": "eslint --fix --ext .ts src",
+    "format": "prettier --write ."
+  },
+  "peerDependencies": {
+    "@react-three/fiber": ">=9.0.4",
+    "react": ">=19.0.0",
+    "three": ">=0.182.0"
+  },
+  "peerDependenciesMeta": {
+    "@react-three/fiber": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@2702rebels/eslint-config": "workspace:*",
+    "@2702rebels/typescript-config": "workspace:*",
+    "@react-three/fiber": "9.8.2",
+    "@react-three/test-renderer": "9.1.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.3",
+    "@types/three": "0.187.0",
+    "ajv": "8.17.1",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "three": "0.187.0",
+    "vitest": "5.1.2"
+  }
+}

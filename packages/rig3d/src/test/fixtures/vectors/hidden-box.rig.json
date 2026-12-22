@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "units": {
+    "length": "m",
+    "angle": "rad"
+  },
+  "frame": "wpilib",
+  "root": "base",
+  "generator": {
+    "tool": "cad-export",
+    "tool_version": "0.1.0"
+  },
+  "links": {
+    "base": {
+      "node": "robot",
+      "parent": null
+    },
+    "arm": {
+      "node": "Arm",
+      "parent": "base",
+      "joint": "arm_pivot"
+    }
+  },
+  "joints": {
+    "arm_pivot": {
+      "type": "revolute",
+      "parent": "base",
+      "child": "arm",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "limit_min": null,
+      "limit_max": null
+    }
+  },
+  "elevators": {}
+}

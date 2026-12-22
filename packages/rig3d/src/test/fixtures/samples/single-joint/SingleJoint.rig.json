@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "units": {
+    "length": "m",
+    "angle": "rad"
+  },
+  "frame": "wpilib",
+  "root": "base",
+  "generator": {
+    "tool": "cad-export",
+    "tool_version": "0.1.0",
+    "cad_file": "SingleJoint.SLDASM",
+    "cad_config": "Export",
+    "solidworks_version": "synthetic sample",
+    "exported_at": "2026-01-01T00:00:00Z",
+    "exporter_version": "0.1.0",
+    "cs_direction": "cs_to_model"
+  },
+  "links": {
+    "base": {
+      "node": "SingleJoint",
+      "parent": null
+    },
+    "arm": {
+      "node": "Arm",
+      "parent": "base",
+      "joint": "arm_pivot"
+    }
+  },
+  "joints": {
+    "arm_pivot": {
+      "type": "revolute",
+      "parent": "base",
+      "child": "arm",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "limit_min": null,
+      "limit_max": null
+    }
+  },
+  "elevators": {}
+}

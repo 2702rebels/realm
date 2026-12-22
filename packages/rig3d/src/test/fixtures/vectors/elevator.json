@@ -1,0 +1,863 @@
+{
+  "description": "One elevator value (its total extension, meters) spread over its stages, and the range of that value. limits: [limit_min, limit_max] of each stage joint, stage 1 first; null = no limit. expected: one value per stage. range: [minimum, maximum] of the elevator's value, null = no end on that side. docs/format.md, 'Elevators', has the rules.",
+  "tolerance": 1e-09,
+  "cases": [
+    {
+      "name": "cascade without limits: every stage moves the same distance",
+      "type": "cascade",
+      "limits": [
+        [
+          null,
+          null
+        ],
+        [
+          null,
+          null
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      "value": 0.9,
+      "expected": [
+        0.3,
+        0.3,
+        0.3
+      ],
+      "range": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "cascade without limits, below the pose in the CAD",
+      "type": "cascade",
+      "limits": [
+        [
+          null,
+          null
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      "value": -0.3,
+      "expected": [
+        -0.15,
+        -0.15
+      ],
+      "range": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "cascade with equal limits, inside the range",
+      "type": "cascade",
+      "limits": [
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.5
+        ]
+      ],
+      "value": 0.6,
+      "expected": [
+        0.3,
+        0.3
+      ],
+      "range": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "cascade stops at the top",
+      "type": "cascade",
+      "limits": [
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.5
+        ]
+      ],
+      "value": 1.4,
+      "expected": [
+        0.5,
+        0.5
+      ],
+      "range": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "cascade stops at the bottom",
+      "type": "cascade",
+      "limits": [
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.5
+        ]
+      ],
+      "value": -0.2,
+      "expected": [
+        0.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "cascade with unequal limits stops when the first stage reaches its limit",
+      "type": "cascade",
+      "limits": [
+        [
+          0.0,
+          0.4
+        ],
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.6
+        ]
+      ],
+      "value": 1.5,
+      "expected": [
+        0.4,
+        0.4,
+        0.4
+      ],
+      "range": [
+        0.0,
+        1.2
+      ]
+    },
+    {
+      "name": "cascade where only one stage has a maximum",
+      "type": "cascade",
+      "limits": [
+        [
+          null,
+          null
+        ],
+        [
+          null,
+          0.3
+        ]
+      ],
+      "value": 1.0,
+      "expected": [
+        0.3,
+        0.3
+      ],
+      "range": [
+        null,
+        0.6
+      ]
+    },
+    {
+      "name": "cascade where only one stage has a maximum, below it",
+      "type": "cascade",
+      "limits": [
+        [
+          null,
+          null
+        ],
+        [
+          null,
+          0.3
+        ]
+      ],
+      "value": 0.4,
+      "expected": [
+        0.2,
+        0.2
+      ],
+      "range": [
+        null,
+        0.6
+      ]
+    },
+    {
+      "name": "cascade with minimums above zero starts at the largest one",
+      "type": "cascade",
+      "limits": [
+        [
+          0.1,
+          0.5
+        ],
+        [
+          0.05,
+          0.5
+        ]
+      ],
+      "value": 0.0,
+      "expected": [
+        0.1,
+        0.1
+      ],
+      "range": [
+        0.2,
+        1.0
+      ]
+    },
+    {
+      "name": "continuous: the final stage moves first",
+      "type": "continuous",
+      "limits": [
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.45
+        ]
+      ],
+      "value": 0.3,
+      "expected": [
+        0.0,
+        0.0,
+        0.3
+      ],
+      "range": [
+        0.0,
+        1.45
+      ]
+    },
+    {
+      "name": "continuous: exactly where the final stage hands over",
+      "type": "continuous",
+      "limits": [
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.45
+        ]
+      ],
+      "value": 0.45,
+      "expected": [
+        0.0,
+        0.0,
+        0.45
+      ],
+      "range": [
+        0.0,
+        1.45
+      ]
+    },
+    {
+      "name": "continuous: then the stage below it",
+      "type": "continuous",
+      "limits": [
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.45
+        ]
+      ],
+      "value": 0.7,
+      "expected": [
+        0.0,
+        0.25,
+        0.45
+      ],
+      "range": [
+        0.0,
+        1.45
+      ]
+    },
+    {
+      "name": "continuous: exactly where the middle stage hands over",
+      "type": "continuous",
+      "limits": [
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.45
+        ]
+      ],
+      "value": 0.95,
+      "expected": [
+        0.0,
+        0.5,
+        0.45
+      ],
+      "range": [
+        0.0,
+        1.45
+      ]
+    },
+    {
+      "name": "continuous: then the first stage",
+      "type": "continuous",
+      "limits": [
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.45
+        ]
+      ],
+      "value": 1.2,
+      "expected": [
+        0.25,
+        0.5,
+        0.45
+      ],
+      "range": [
+        0.0,
+        1.45
+      ]
+    },
+    {
+      "name": "continuous stops when every stage is at its maximum",
+      "type": "continuous",
+      "limits": [
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.45
+        ]
+      ],
+      "value": 2.0,
+      "expected": [
+        0.5,
+        0.5,
+        0.45
+      ],
+      "range": [
+        0.0,
+        1.45
+      ]
+    },
+    {
+      "name": "continuous stops when every stage is at its minimum",
+      "type": "continuous",
+      "limits": [
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.45
+        ]
+      ],
+      "value": -0.1,
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        1.45
+      ]
+    },
+    {
+      "name": "continuous at zero",
+      "type": "continuous",
+      "limits": [
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.45
+        ]
+      ],
+      "value": 0.0,
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "range": [
+        0.0,
+        1.45
+      ]
+    },
+    {
+      "name": "continuous without limits: only the final stage moves",
+      "type": "continuous",
+      "limits": [
+        [
+          null,
+          null
+        ],
+        [
+          null,
+          null
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      "value": 0.8,
+      "expected": [
+        0.0,
+        0.0,
+        0.8
+      ],
+      "range": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "continuous without limits, below the pose in the CAD: still only the final stage",
+      "type": "continuous",
+      "limits": [
+        [
+          null,
+          null
+        ],
+        [
+          null,
+          null
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      "value": -0.2,
+      "expected": [
+        0.0,
+        0.0,
+        -0.2
+      ],
+      "range": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "continuous: the final stage has no maximum, so it never hands over",
+      "type": "continuous",
+      "limits": [
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          null
+        ]
+      ],
+      "value": 1.3,
+      "expected": [
+        0.0,
+        0.0,
+        1.3
+      ],
+      "range": [
+        0.0,
+        null
+      ]
+    },
+    {
+      "name": "continuous: a middle stage has no maximum, so the stage below it never moves",
+      "type": "continuous",
+      "limits": [
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          null
+        ],
+        [
+          0.0,
+          0.4
+        ]
+      ],
+      "value": 1.3,
+      "expected": [
+        0.0,
+        0.9,
+        0.4
+      ],
+      "range": [
+        0.0,
+        null
+      ]
+    },
+    {
+      "name": "continuous: only the first stage has no maximum",
+      "type": "continuous",
+      "limits": [
+        [
+          0.0,
+          null
+        ],
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.4
+        ]
+      ],
+      "value": 1.3,
+      "expected": [
+        0.4,
+        0.5,
+        0.4
+      ],
+      "range": [
+        0.0,
+        null
+      ]
+    },
+    {
+      "name": "continuous with minimums above zero: at their sum every stage is at its minimum",
+      "type": "continuous",
+      "limits": [
+        [
+          0.1,
+          0.5
+        ],
+        [
+          0.2,
+          0.6
+        ]
+      ],
+      "value": 0.3,
+      "expected": [
+        0.1,
+        0.2
+      ],
+      "range": [
+        0.3,
+        1.1
+      ]
+    },
+    {
+      "name": "continuous with minimums above zero: the final stage first",
+      "type": "continuous",
+      "limits": [
+        [
+          0.1,
+          0.5
+        ],
+        [
+          0.2,
+          0.6
+        ]
+      ],
+      "value": 0.5,
+      "expected": [
+        0.1,
+        0.4
+      ],
+      "range": [
+        0.3,
+        1.1
+      ]
+    },
+    {
+      "name": "continuous with minimums above zero: then the first stage",
+      "type": "continuous",
+      "limits": [
+        [
+          0.1,
+          0.5
+        ],
+        [
+          0.2,
+          0.6
+        ]
+      ],
+      "value": 0.9,
+      "expected": [
+        0.3,
+        0.6
+      ],
+      "range": [
+        0.3,
+        1.1
+      ]
+    },
+    {
+      "name": "continuous with minimums above zero: below their sum nothing moves",
+      "type": "continuous",
+      "limits": [
+        [
+          0.1,
+          0.5
+        ],
+        [
+          0.2,
+          0.6
+        ]
+      ],
+      "value": 0.0,
+      "expected": [
+        0.1,
+        0.2
+      ],
+      "range": [
+        0.3,
+        1.1
+      ]
+    },
+    {
+      "name": "continuous: the final stage has no minimum, so it goes below the pose in the CAD",
+      "type": "continuous",
+      "limits": [
+        [
+          0.0,
+          0.5
+        ],
+        [
+          null,
+          0.5
+        ]
+      ],
+      "value": -0.2,
+      "expected": [
+        0.0,
+        -0.2
+      ],
+      "range": [
+        null,
+        1.0
+      ]
+    },
+    {
+      "name": "continuous: only the first stage has no minimum, so it is the one that goes below",
+      "type": "continuous",
+      "limits": [
+        [
+          null,
+          0.5
+        ],
+        [
+          0.0,
+          0.5
+        ]
+      ],
+      "value": -0.2,
+      "expected": [
+        -0.2,
+        0.0
+      ],
+      "range": [
+        null,
+        1.0
+      ]
+    },
+    {
+      "name": "continuous: a stage with only a maximum below zero starts at that maximum",
+      "type": "continuous",
+      "limits": [
+        [
+          0.0,
+          0.5
+        ],
+        [
+          null,
+          -0.1
+        ]
+      ],
+      "value": 0.0,
+      "expected": [
+        0.1,
+        -0.1
+      ],
+      "range": [
+        null,
+        0.4
+      ]
+    },
+    {
+      "name": "two stages, continuous, inside the second stage's travel",
+      "type": "continuous",
+      "limits": [
+        [
+          0.0,
+          0.6
+        ],
+        [
+          0.0,
+          0.4
+        ]
+      ],
+      "value": 0.25,
+      "expected": [
+        0.0,
+        0.25
+      ],
+      "range": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "owner's example: cascade stages move in step, 2 in each is 4 in in total",
+      "type": "cascade",
+      "limits": [
+        [
+          0.0,
+          0.508
+        ],
+        [
+          0.0,
+          0.381
+        ]
+      ],
+      "value": 0.1016,
+      "expected": [
+        0.0508,
+        0.0508
+      ],
+      "range": [
+        0.0,
+        0.762
+      ]
+    },
+    {
+      "name": "owner's example: stage 1 up to 20 in, stage 2 up to 15 in, the elevator tops out at 15 in each, 30 in in total",
+      "type": "cascade",
+      "limits": [
+        [
+          0.0,
+          0.508
+        ],
+        [
+          0.0,
+          0.381
+        ]
+      ],
+      "value": 0.762,
+      "expected": [
+        0.381,
+        0.381
+      ],
+      "range": [
+        0.0,
+        0.762
+      ]
+    },
+    {
+      "name": "owner's example: asked for more than 30 in, the elevator stays at 15 in each",
+      "type": "cascade",
+      "limits": [
+        [
+          0.0,
+          0.508
+        ],
+        [
+          0.0,
+          0.381
+        ]
+      ],
+      "value": 1.016,
+      "expected": [
+        0.381,
+        0.381
+      ],
+      "range": [
+        0.0,
+        0.762
+      ]
+    },
+    {
+      "name": "owner's example with only the maximums set: the same top, no bottom",
+      "type": "cascade",
+      "limits": [
+        [
+          null,
+          0.508
+        ],
+        [
+          null,
+          0.381
+        ]
+      ],
+      "value": 1.016,
+      "expected": [
+        0.381,
+        0.381
+      ],
+      "range": [
+        null,
+        0.762
+      ]
+    }
+  ]
+}
