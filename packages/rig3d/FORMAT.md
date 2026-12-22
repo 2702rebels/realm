@@ -201,9 +201,9 @@ and so refuses to pose; a file that breaks an unchecked rule may load but move w
 This is what rig3d does; another implementation must do the same to animate the files alike.
 
 1. **Inputs.** An app sets a value for each control **by its name**, in SI units (section 1). The controls are each
-   joint that is not fixed and not a stage of an elevator, plus each elevator. Anything not set is 0 (rest). The rig
-   does not say where a value comes from on the robot, nor in which unit robot code reports it: the app binds its own
-   inputs to the control names, and converts degrees, inches or rpm to SI itself.
+   joint that is not fixed and not a stage of an elevator, plus each elevator. Anything not set is 0. The rig does not
+   say where a value comes from on the robot, nor in which unit robot code reports it: the app binds its own inputs to
+   the control names, and converts degrees, inches or rpm to SI itself.
 2. **Elevators to stages.** Each elevator's value is shared out over its stages, using the stages' limits:
    - **cascade:** every stage is at _value ÷ number of stages_. That share is kept between the largest `limit_min` and
      the smallest `limit_max` that are set: the elevator stops when its first stage reaches a limit.
@@ -214,6 +214,11 @@ This is what rig3d does; another implementation must do the same to animate the 
      travel, so **without limits only the final stage moves**.
    - The value's range is, for cascade, _N × largest `limit_min`_ to _N × smallest `limit_max`_; for continuous, the sum
      of the `limit_min` values to the sum of the `limit_max` values. A side has no end when a limit it needs is missing.
+   - **0 is rest only if the limits allow it.** An elevator at 0 has every stage at rest when, for cascade, 0 is within
+     the limits of every stage; for continuous, no stage has a `limit_min` other than 0 or a `limit_max` below 0. For
+     example, a continuous elevator whose stage 1 is limited to −0.1 to 0.4 and stage 2 to 0 to 0.5 has them at −0.1 and
+     0.1 at value 0. An exporter that wants 0 to be rest should export each elevator fully retracted, with every
+     `limit_min` at 0.
    - Example: two stages, each limited to 0 to 0.508 m. At 0.762 m, a cascade elevator has both stages at 0.381; a
      continuous one has stage 2 at its top (0.508) and stage 1 at 0.254.
 3. **Continuous joints.** The value is a speed; the joint's angle advances by `speed × dt` each frame, starting at 0.
@@ -221,7 +226,14 @@ This is what rig3d does; another implementation must do the same to animate the 
    `a` = the unit axis):
    - revolute and continuous: `quaternion = R × axisAngle(a, angle)`
    - prismatic: `position = p + R.rotate(a) × value`
-   - fixed: rest Never add onto the current transform: posing twice with the same values gives the same pose.
+   - fixed: rest
+
+   Never add onto the current transform: posing twice with the same values gives the same pose.
+
+   These formulas are for link nodes without mirroring or scale. With them (section 2, "Should avoid"), take the node's
+   rest scale `S` into account: use `a' = normalize(S × a)` (component by component) in place of `a` in both formulas,
+   and for a revolute or continuous joint negate `angle` if the node's **parent chain** is mirrored (the product of the
+   determinants of its ancestors' matrices is negative; the node's own scale does not count). `S` itself stays as it is.
 
 Plain joints are **not** clamped to their limits.
 
@@ -232,8 +244,11 @@ Plain joints are **not** clamped to their limits.
    a rig written out as JSON:
 
    ```sh
-   npx ajv-cli@5 validate --spec=draft2020 -s node_modules/@2702rebels/rig3d/schema/rig.schema.json -d rig.json
+   npx ajv-cli@5 validate --spec=draft2020 --strict=false -s node_modules/@2702rebels/rig3d/schema/rig.schema.json -d rig.json
    ```
+
+   `--strict=false` is needed because ajv-cli does not know the `date-time` format by itself, and refuses the schema
+   otherwise.
 
 2. **The rules of section 4.** `docProblems(doc)` from `@2702rebels/rig3d/format` returns an empty list for a file rig3d
    will pose, and otherwise one message per problem.

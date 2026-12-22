@@ -324,6 +324,28 @@ describe("names that are also properties of every object", () => {
 });
 
 describe("docProblems", () => {
+  it("reports an axis that is not three finite numbers", () => {
+    for (const axis of [["a", 0, 1], [null, 0, 1], [Number.NaN, 0, 1], [0, 1], "z"]) {
+      const doc = makeArmDoc();
+      const name = Object.keys(doc.joints)[0]!;
+      (doc.joints[name] as { axis: unknown }).axis = axis;
+      expect(docProblems(doc), JSON.stringify(axis)).toEqual([
+        `joint "${name}": axis must be [x, y, z], three finite numbers`,
+      ]);
+    }
+  });
+
+  it("does not take a member of Object.prototype for a link", () => {
+    const doc = makeArmDoc();
+    const name = Object.keys(doc.joints)[0]!;
+    doc.root = "constructor";
+    doc.joints[name]!.child = "toString";
+    expect(docProblems(doc)).toEqual([
+      'root link "constructor" is not in links',
+      `joint "${name}": child link "toString" is not in links`,
+    ]);
+  });
+
   it("accepts a valid doc", () => {
     expect(docProblems(makeArmDoc())).toEqual([]);
   });

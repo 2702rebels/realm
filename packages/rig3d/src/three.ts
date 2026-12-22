@@ -218,7 +218,8 @@ export function createPoser(root: THREE.Object3D, doc: RobotJoints): Poser {
 
   function apply(values: Record<string, number>): void {
     for (const t of targets.values()) {
-      const v = values[t.joint] ?? 0;
+      // Own keys only: a joint may be named "constructor".
+      const v = Object.hasOwn(values, t.joint) ? (values[t.joint] ?? 0) : 0;
       t.node.position.copy(t.restPosition);
       t.node.quaternion.copy(t.restQuaternion);
       if (t.def.type === "revolute" || t.def.type === "continuous") {
@@ -266,35 +267,45 @@ export interface Rig extends RigState {
   readonly poser: Poser;
   /** Joints that cannot move because their link node is not in the model, and bad axes (createPoser). */
   readonly problems: ReadonlyArray<string>;
-  /** As RigState.update, and poses the model when the values changed. */
+  /**
+   * As RigState.update, and poses the model when the values changed. Also true on the first update and on the first
+   * one after `reset`, which pose the model themselves: an app that renders only on true then draws that pose.
+   */
   update(dt: number): boolean;
-  /** As RigState.reset, and puts the model back in the pose of the CAD at once. */
+  /** As RigState.reset, and poses the model at once, without waiting for update. */
   reset(): void;
 }
 
 /**
  * Bind a rig file to a loaded model. Throws for a rig file that cannot be posed (docProblems); a joint whose node is
- * missing is reported in `problems` and the rest still move. The model is posed once, at the pose of the CAD.
+ * missing is reported in `problems` and the rest still move. The model is posed once, with every control at 0.
  */
 export function createRig(root: THREE.Object3D, doc: RobotJoints, options: RigStateOptions = {}): Rig {
   const state = createRigState(doc, options);
   const poser = createPoser(root, doc);
-  state.update(0);
-  poser.apply(state.values());
+  /** The model was posed outside update, which has not reported it yet. */
+  let unreported = false;
+  const poseNow = () => {
+    state.update(0);
+    poser.apply(state.values());
+    unreported = true;
+  };
+  poseNow();
   return {
     ...state,
     poser,
     problems: poser.problems,
     reset() {
       state.reset();
-      state.update(0);
-      poser.apply(state.values());
+      poseNow();
     },
     root,
     update(dt) {
       const changed = state.update(dt);
       if (changed) poser.apply(state.values());
-      return changed;
+      const report = changed || unreported;
+      unreported = false;
+      return report;
     },
   };
 }

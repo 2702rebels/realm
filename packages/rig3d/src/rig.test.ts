@@ -54,6 +54,19 @@ describe("createRig on the elevator sample", () => {
     expect(worldPos(carriage).distanceTo(carriage0)).toBeCloseTo(0, 9);
   });
 
+  it("reports the initial pose, and the pose after reset, on the next update: an app then draws them", async () => {
+    const { doc, scene } = await loadSample("elevator");
+    const rig = createRig(scene, doc);
+    expect(rig.update(1 / 60)).toBe(true);
+    expect(rig.update(1 / 60)).toBe(false);
+    rig.set("arm_pivot", 1);
+    expect(rig.update(1 / 60)).toBe(true);
+    expect(rig.update(1 / 60)).toBe(false);
+    rig.reset();
+    expect(rig.update(1 / 60)).toBe(true);
+    expect(rig.update(1 / 60)).toBe(false);
+  });
+
   it("turns the arm by its joint's name, in radians", async () => {
     const { doc, scene } = await loadSample("elevator");
     const rig = createRig(scene, doc);

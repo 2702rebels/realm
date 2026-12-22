@@ -1984,3 +1984,22 @@ describe("the tree that follows the CAD tree: nested assembly nodes, link nodes 
     for (const v of roller) expectVec(now(v), v.world.clone().addScaledVector(up, 0.3), 1e-7);
   });
 });
+
+describe("a joint named like a member of Object.prototype", () => {
+  it("goes to rest on reset, and when apply gets no value for it", () => {
+    const doc = makeDoc();
+    doc.joints = { constructor: { ...doc.joints.slide! } } as RobotJoints["joints"];
+    doc.links.slider!.joint = "constructor";
+    const scene = new THREE.Group();
+    const slider = new THREE.Group();
+    slider.name = "slider";
+    slider.position.set(1, 2, 3);
+    scene.add(slider);
+    const poser = createPoser(scene, doc);
+    expect(poser.problems).toEqual([]);
+    poser.apply({ constructor: 0.5 } as unknown as Record<string, number>);
+    expect(slider.position.toArray()).toEqual([1, 2.5, 3]);
+    poser.reset();
+    expect(slider.position.toArray()).toEqual([1, 2, 3]);
+  });
+});

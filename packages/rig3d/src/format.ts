@@ -227,7 +227,7 @@ export function docProblems(doc: unknown): Array<string> {
   if (typeof d.joints !== "object" || d.joints === null) out.push("missing 'joints'");
   if (out.length) return out;
   if (d.units && (d.units.length !== "m" || d.units.angle !== "rad")) out.push("units must be m / rad");
-  if (!d.root || !d.links![d.root]) out.push(`root link ${JSON.stringify(d.root)} is not in links`);
+  if (!d.root || !Object.hasOwn(d.links!, d.root)) out.push(`root link ${JSON.stringify(d.root)} is not in links`);
   for (const [name, j] of Object.entries(d.joints!)) {
     if (typeof j !== "object" || j === null || Array.isArray(j)) {
       out.push(`joint "${name}" is not an object`);
@@ -235,8 +235,10 @@ export function docProblems(doc: unknown): Array<string> {
     }
     if (!["revolute", "prismatic", "continuous", "fixed"].includes(j.type))
       out.push(`joint "${name}": unknown type ${JSON.stringify(j.type)}`);
-    if (!Array.isArray(j.axis) || j.axis.length !== 3) out.push(`joint "${name}": axis must be [x, y, z]`);
-    if (!d.links![j.child]) out.push(`joint "${name}": child link "${j.child}" is not in links`);
+    if (!Array.isArray(j.axis) || j.axis.length !== 3 || !j.axis.every(isNum)) {
+      out.push(`joint "${name}": axis must be [x, y, z], three finite numbers`);
+    }
+    if (!Object.hasOwn(d.links!, j.child)) out.push(`joint "${name}": child link "${j.child}" is not in links`);
   }
   const elevators: unknown = d.elevators;
   if (elevators === undefined || elevators === null) return out;

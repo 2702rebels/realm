@@ -75,6 +75,7 @@ describe("createRigState: controls", () => {
     const s = createRigState(d);
     expect(s.notes).toEqual(['rig file section "linkages" is not known to this version of rig3d: it is ignored']);
     expect(createRigState({ ...doc(), groups: {} } as unknown as RobotJoints).notes).toEqual([]);
+    expect(createRigState({ ...doc(), $schema: "rig.schema.json" } as unknown as RobotJoints).notes).toEqual([]);
   });
 
   it("accepts the example file", () => {
@@ -229,6 +230,32 @@ describe("createRigState: update", () => {
     s.update(0.1);
     expect(s.values().stage2).toBeCloseTo(0.3 * (1 - Math.exp(-1)), 12);
     expect(s.values().spin).toBeCloseTo(10 * (1 - Math.exp(-1)) * 0.1, 12);
+  });
+
+  it("smooths an elevator from the end of its range, not from a target beyond it", () => {
+    const s = createRigState(doc(), { smoothing: 0.1 });
+    for (const [beyond, end] of [
+      [5, 0.9],
+      [-5, 0],
+    ] as const) {
+      s.set("lift", beyond);
+      s.update(10); // settled
+      expect(s.target("lift")).toBe(beyond); // the target stays as set
+      expect(s.values().stage1! + s.values().stage2!).toBeCloseTo(end, 12);
+      s.set("lift", 0.45);
+      expect(s.update(0.01), `back from ${beyond}`).toBe(true);
+      expect(s.values().stage1! + s.values().stage2!).toBeCloseTo(0.45 + (end - 0.45) * Math.exp(-0.1), 12);
+    }
+  });
+
+  it("smooths an elevator whose range does not include 0 from the end nearest to it", () => {
+    const d = doc();
+    d.joints.stage1!.limit_min = 0.1; // the range is now 0.1 to 0.9
+    const s = createRigState(d, { smoothing: 0.1 });
+    s.update(0);
+    s.set("lift", 0.5);
+    expect(s.update(0.01)).toBe(true);
+    expect(s.values().stage1! + s.values().stage2!).toBeCloseTo(0.5 - 0.4 * Math.exp(-0.1), 12);
   });
 
   it("reset puts every target and angle back to 0", () => {

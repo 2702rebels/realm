@@ -100,7 +100,7 @@ describe("useRig", () => {
       />
     );
     const { rig } = got.current!;
-    await r.advanceFrames(1, 1 / 60); // settle at rest: the rig is now idle
+    await r.advanceFrames(2, 1 / 60); // the first frame reports the initial pose; after the second the rig is idle
     rig.set("elevator", 10 * IN);
     await r.advanceFrames(1, 30); // 30 s since the last frame: the first step is 1/60 s all the same
     expect(rig.values().elevator_carriage).toBeCloseTo(10 * IN * (1 - Math.exp(-1 / 60 / 0.1)), 9);
@@ -151,6 +151,31 @@ describe("useRig", () => {
     expect(frames.asked, "settled").toBe(0);
     expect(rig.set("nope", 1)).toBe(false);
     expect(frames.asked, "a refused set asks for nothing").toBe(0);
+    await r.unmount();
+  });
+
+  it("keeps asking for frames when an elevator comes back from a value beyond its range (frameloop demand)", async () => {
+    const { doc, scene } = await elevatorSample();
+    const got: Captured = { current: null };
+    const r = await ReactThreeTestRenderer.create(
+      <Robot
+        doc={doc}
+        got={got}
+        options={{ smoothing: 0.05 }}
+        scene={scene}
+      />
+    );
+    const { rig } = got.current!;
+    rig.set("elevator", 1000 * IN);
+    await r.advanceFrames(200, 1 / 60);
+    const top = rig.values().elevator_carriage!;
+    rig.set("elevator", 5 * IN);
+    // In demand mode the frame set asks for is the only one, unless it moves something.
+    await r.advanceFrames(1, 1 / 60);
+    const stages = doc.elevators!.elevator!.stages;
+    const total = stages.reduce((sum, s) => sum + rig.values()[s]!, 0);
+    expect(top).toBeGreaterThan(0);
+    expect(total).toBeLessThan(rig.control("elevator")!.max! - 1e-3);
     await r.unmount();
   });
 

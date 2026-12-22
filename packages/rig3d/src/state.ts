@@ -77,12 +77,16 @@ export interface RigState {
   update(dt: number): boolean;
   /** One value per joint, as of the last update: m or rad; a continuous joint's angle. */
   values(): Readonly<Record<string, number>>;
-  /** Every target back to 0, continuous joints back to angle 0 (the pose in the CAD). Takes effect on update. */
+  /**
+   * Every target back to 0, continuous joints back to angle 0: the pose in the CAD, unless the limits of an elevator's
+   * stages rule that out (FORMAT.md, section 5). Takes effect on update.
+   */
   reset(): void;
 }
 
 /** Top-level keys of a rig file this version knows. `groups` is from an older version and ignored on purpose. */
 const KNOWN_SECTIONS = new Set([
+  "$schema",
   "elevators",
   "frame",
   "generator",
@@ -96,6 +100,17 @@ const KNOWN_SECTIONS = new Set([
 
 /** Below this a smoothed value snaps to its target (1 µm, 1 µrad), so that updates stop reporting changes. */
 const SNAP = 1e-6;
+
+/**
+ * A value an elevator can reach: kept within its range (a plain joint: unchanged). Smoothing moves toward this and not
+ * toward the target as set, because the stages stop at their limits: a value beyond them would have to come back into
+ * the range before any stage moved, and update would report no change meanwhile. As in distributeElevator, the lower
+ * end wins if the limits contradict each other.
+ */
+function reachable(c: Control, value: number): number {
+  if (c.kind !== "elevator") return value;
+  return Math.max(c.min ?? -Infinity, Math.min(c.max ?? Infinity, value));
+}
 
 /**
  * An angle difference wrapped into [-π, π): the short way round. Smoothing uses it for the steering joint of a swerve
@@ -182,8 +197,8 @@ export function createRigState(doc: RobotJoints, options: RigStateOptions = {}):
       const jointInputs: Record<string, number> = {};
       const elevatorInputs: Record<string, number> = {};
       for (const c of controls) {
-        const target = targets.get(c.name) ?? 0;
-        let v = current.get(c.name) ?? 0;
+        const target = reachable(c, targets.get(c.name) ?? 0);
+        let v = current.get(c.name) ?? reachable(c, 0);
         const gap = c.joint?.kind === "swerve_module" ? shortestTurn(target - v) : target - v;
         v += gap * follow;
         if (Math.abs(gap) * (1 - follow) < SNAP) v = target;
